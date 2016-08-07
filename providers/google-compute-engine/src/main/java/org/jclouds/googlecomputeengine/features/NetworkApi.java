@@ -83,9 +83,7 @@ public interface NetworkApi {
    /**
     * Creates a persistent network resource in the specified project with the specified range and specified gateway.
     *
-    * @param networkName the network name
-    * @param IPv4Range   the range of the network to be inserted.
-    * @param gatewayIPv4 the range of the network to be inserted.
+    * @param options the options to create the network.
     * @return an Operation resource. To check on the status of an operation, poll the Operations resource returned to
     *         you, and look for the status field.
     */
@@ -126,7 +124,7 @@ public interface NetworkApi {
    @Transform(NetworkPages.class)
    Iterator<ListPage<Network>> list(ListOptions options);
 
-   static final class NetworkPages extends BaseToIteratorOfListPage<Network, NetworkPages> {
+   final class NetworkPages extends BaseToIteratorOfListPage<Network, NetworkPages> {
 
       private final GoogleComputeEngineApi api;
 
