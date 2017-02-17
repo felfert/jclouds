@@ -33,7 +33,10 @@ import com.google.common.collect.ImmutableMap;
  * Parses the following XML document:
  * <p/>
  * ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01"
+ *
+ * @deprecated see PartIdsFromHttpResponseFull
  */
+@Deprecated
 public class PartIdsFromHttpResponse extends ParseSax.HandlerWithResult<Map<Integer, String>> {
    private final StringBuilder currentText = new StringBuilder();
 
