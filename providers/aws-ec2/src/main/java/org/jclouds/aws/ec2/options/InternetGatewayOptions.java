@@ -28,7 +28,7 @@ import org.jclouds.ec2.options.internal.BaseEC2RequestOptions;
  * import static org.jclouds.ec2.options.InternetGatewayOptions.Builder.*
  * <p/>
  * EC2Api connection = // get connection
- * Future<Set<ImageMetadata>> images =
+ * InternetGateway gw =
  * connection.getInternetGatewayApi().get().createInternetGateway(region, dryRun());
  * <code>
  *
@@ -41,7 +41,8 @@ public class InternetGatewayOptions extends BaseEC2RequestOptions {
    public static final InternetGatewayOptions NONE = new InternetGatewayOptions();
 
    /**
-    * Checks whether you have the required permissions for the action, without actually making the request, and provides an error response.
+    * Checks whether you have the required permissions for the action, without actually making the request,
+    * and provides an error response.
     */
    public InternetGatewayOptions dryRun() {
       formParameters.put("DryRun", "true");
