@@ -26,56 +26,21 @@
     <relativePath>../project/pom.xml</relativePath>
   </parent>
 
-  <!-- 
-    JCLOUDS-1166: This project relocates the 'com.google.gson.internal' package
-    so we can keep using its contents in OSGi environments.
-    This is a temporal solution and we should try to remove the usages of the classes in
-    there and remove this once that is done.
+  <artifactId>jclouds-gson-modules</artifactId>
+  <name>jclouds gson modules</name>
+  <packaging>pom</packaging>
+
+  <!--
+    The maven-bundle-plugin computes the manifest based on the classes that actually exist in
+    the classpath, but the maven-shade-plugin, runs after the bundle plugin. This results in the generated
+    manifest file not having the exports for the packages that have been relocated.
+    There are several threads on stackoverflow and others trying to make both plugins work together nicely but
+    none of the combinations work in our use case.
+    To overcome this, we generate both separately; first the shaded jar, then the bundle based on that jar. 
   -->
-  <artifactId>jclouds-gson</artifactId>
-  <name>jclouds gson copy without internal packages</name>
-  <packaging>bundle</packaging>
+  <modules>
+    <module>gson-shaded</module>
+    <module>gson-bundle</module>
+  </modules>
 
-  <dependencies>
-    <dependency>
-      <groupId>com.google.code.gson</groupId>
-      <artifactId>gson</artifactId>
-      <version>2.5</version>
-    </dependency>
-  </dependencies>
-
-  <build>
-    <plugins>
-      <plugin>
-        <artifactId>maven-shade-plugin</artifactId>
-        <version>2.2</version>
-        <executions>
-          <execution>
-            <id>shade</id>
-            <phase>package</phase>
-            <goals>
-              <goal>shade</goal>
-            </goals>
-          </execution>
-        </executions>
-        <configuration>
-          <artifactSet>
-            <includes>
-              <include>com.google.code.gson:gson</include>
-            </includes>
-          </artifactSet>
-          <relocations>
-            <relocation>
-              <pattern>com.google.gson.internal</pattern>
-              <shadedPattern>org.jclouds.json.gson.internal</shadedPattern>
-            </relocation>
-          </relocations>
-          <transformers>
-            <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
-          </transformers>
-          <promoteTransitiveDependencies>true</promoteTransitiveDependencies>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
 </project>
