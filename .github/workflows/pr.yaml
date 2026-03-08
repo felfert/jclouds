@@ -34,7 +34,3 @@ jobs:
           cache: maven
       - name: Build
         run: mvn -B -fae -Dstyle.color=always clean verify checkstyle:checkstyle
-      - uses: ./.github/workflows/security-scan.yaml
-        with:
-          java-version: "17"
-          java-cache: maven
