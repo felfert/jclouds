@@ -23,6 +23,7 @@ import static java.util.concurrent.Executors.newCachedThreadPool;
 import static org.testng.Assert.assertEquals;
 
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.UnknownHostException;
@@ -128,7 +129,7 @@ public class WireLiveTest {
    @Test(groups = "live")
    public void testRemoteInputStream() throws Exception {
       try {
-         URL url = new URL(checkNotNull(sysHttpStreamUrl, "sysHttpStreamUrl"));
+         URL url = URI.create(checkNotNull(sysHttpStreamUrl, "sysHttpStreamUrl")).toURL();
          URLConnection connection = url.openConnection();
          HttpWire wire = setUp();
          InputStream in = wire.input(connection.getInputStream());
@@ -143,7 +144,7 @@ public class WireLiveTest {
 
    @Test(groups = "live", enabled = false)
    public void testCopyRemoteInputStream() throws Exception {
-      URL url = new URL(checkNotNull(sysHttpStreamUrl, "sysHttpStreamUrl"));
+      URL url = URI.create(checkNotNull(sysHttpStreamUrl, "sysHttpStreamUrl")).toURL();
       URLConnection connection = url.openConnection();
       Callable<Void> callable = new ConnectionTester(connection.getInputStream());
       Future<Void> result = newCachedThreadPool().submit(callable);
@@ -153,7 +154,7 @@ public class WireLiveTest {
    @Test(groups = "live")
    public void testRemoteInputStreamSynch() throws Exception {
       try {
-         URL url = new URL(checkNotNull(sysHttpStreamUrl, "sysHttpStreamUrl"));
+         URL url = URI.create(checkNotNull(sysHttpStreamUrl, "sysHttpStreamUrl")).toURL();
          URLConnection connection = url.openConnection();
          HttpWire wire = setUpSynch();
          InputStream in = wire.input(connection.getInputStream());

@@ -139,7 +139,7 @@ public class S3ClientLiveTest extends BaseBlobStoreIntegrationTest {
    }
 
    protected URL getObjectURL(String containerName, String key) throws Exception {
-      URL url = new URL(String.format("http://%s.%s/%s", containerName, URI.create(endpoint).getHost(), key));
+      URL url = URI.create(String.format("http://%s.%s/%s", containerName, URI.create(endpoint).getHost(), key)).toURL();
       return url;
    }
 
