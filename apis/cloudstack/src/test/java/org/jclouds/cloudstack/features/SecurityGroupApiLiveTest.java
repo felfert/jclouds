@@ -22,6 +22,7 @@ import static org.testng.Assert.fail;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.util.NoSuchElementException;
 
@@ -91,7 +92,7 @@ public class SecurityGroupApiLiveTest extends BaseCloudStackApiLiveTest {
    }
 
    public static String getCurrentCIDR() throws IOException {
-      URL url = new URL("http://checkip.amazonaws.com/");
+      URL url = URI.create("http://checkip.amazonaws.com/").toURL();
       HttpURLConnection connection = (HttpURLConnection) url.openConnection();
       connection.connect();
       return Strings2.toStringAndClose(connection.getInputStream()).trim() + "/32";
