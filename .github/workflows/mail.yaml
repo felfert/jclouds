@@ -1,3 +1,5 @@
+# uses: felfert/action-send-mail@relax-from-check
+
 name: Notify
 
 on:
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: with
-        uses: felfert/action-send-mail@relax-from-check
+        uses: dawidd6/action-send-mail@v24
         with:
           server_address: ${{secrets.SMTP_SERVER}}
           server_port: 587
