@@ -37,6 +37,7 @@ import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.URL;
 import java.util.Date;
 import java.util.Set;
@@ -172,7 +173,7 @@ public class BucketsLiveTest extends BaseBlobStoreIntegrationTest {
    public void testDefaultAccessPolicy() throws Exception {
       String bucketName = getContainerName();
       try {
-         URL url = new URL(String.format("https://%s.s3.amazonaws.com", bucketName));
+         URL url = URI.create(String.format("https://%s.s3.amazonaws.com", bucketName)).toURL();
          Strings2.toStringAndClose(url.openStream());
       } finally {
          returnContainer(bucketName);

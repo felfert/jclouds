@@ -29,7 +29,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Ordering;
-import com.google.common.primitives.Doubles;
 import org.jclouds.collect.Memoized;
 import org.jclouds.compute.domain.ComputeMetadata;
 import org.jclouds.compute.domain.Hardware;
@@ -458,7 +457,7 @@ public class TemplateBuilderImpl implements TemplateBuilder {
    };
    static final Ordering<Hardware> BY_CORES_ORDERING = new Ordering<Hardware>() {
       public int compare(Hardware left, Hardware right) {
-         return Doubles.compare(getCoresAndSpeed(left), getCoresAndSpeed(right));
+         return Double.compare(getCoresAndSpeed(left), getCoresAndSpeed(right));
       }
    };
    static final Ordering<Hardware> NOT_DEPRECATED_ORDERING = new Ordering<Hardware>() {
