@@ -794,25 +794,6 @@
           <configuration>
             <exceptions>
               <exception>
-                <!-- Google App Engine Deps, some google classes are duplicated between packages -->
-                <conflictingDependencies>
-                  <dependency>
-                    <groupId>com.google.appengine</groupId>
-                    <artifactId>appengine-api-1.0-sdk</artifactId>
-                    <version>1.6.5</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>com.google.appengine</groupId>
-                    <artifactId>appengine-testing</artifactId>
-                    <version>1.6.5</version>
-                    <scope>test</scope>
-                  </dependency>
-                </conflictingDependencies>
-                <packages>
-                  <package>com.google</package>
-                </packages>
-              </exception>
-              <exception>
                 <conflictingDependencies>
                   <dependency>
                     <groupId>com.jcraft</groupId>
