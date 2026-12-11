@@ -28,6 +28,8 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_NEXUS: ${{ secrets.NEXUS_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -35,11 +37,18 @@ jobs:
           java-version: "17"
           distribution: temurin
           cache: maven
+      - name: Use Maven mirror
+        if: env.HAS_NEXUS == 'true'
+        run: cp .github/maven-settings.xml ~/.m2/settings.xml
       - run: sudo apt-get update > /dev/null && sudo apt-get install -y colorized-logs python3-subprocess-tee > /dev/null
       - name: Build
         id: build
         run: .github/scripts/tee2log ../build.log $GITHUB_OUTPUT mvn -B -fae -Dstyle.color=always clean verify checkstyle:checkstyle
         continue-on-error: true
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+          NEXUS_URL: ${{ secrets.NEXUS_URL }}
       - name: Notify
         if: ${{ steps.build.outputs.loghtml != '' }}
         uses: dawidd6/action-send-mail@v24
