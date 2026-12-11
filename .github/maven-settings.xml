@@ -20,7 +20,7 @@
     <mirror>
       <id>nexus-fe</id>
       <name>Personal Maven Repository Manager</name>
-      <url>>${env.NEXUS_URL}</url>
+      <url>${env.NEXUS_URL}</url>
       <mirrorOf>external:*</mirrorOf>
     </mirror>
   </mirrors>

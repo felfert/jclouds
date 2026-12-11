@@ -48,7 +48,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.io.ByteSource;
 import com.google.inject.Module;
 
-@Test(groups = "integration,live")
+@Test(groups = { "integration", "live" })
 public abstract class BaseTemplateBuilderLiveTest extends BaseComputeServiceContextLiveTest {
 
    public void testCompareSizes() throws Exception {
