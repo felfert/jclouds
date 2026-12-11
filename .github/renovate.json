@@ -4,10 +4,12 @@
     "config:recommended"
   ],
   "ignoreDeps": [
-      "bcprov-jdk18on",
-      "guice", "guice-assistedinjects",
-      "jaxb-runtime",
-      "snakeyaml"
+      "com.google.guava:guava",
+      "com.google.inject:guice",
+      "com.google.inject.extensions:guice-assistedinject",
+      "org.bouncycastle:bcprov-jdk18on",
+      "org.glassfish.jaxb:jaxb-runtime",
+      "org.yaml:snakeyaml"
   ],
   "labels": ["dependencies"]
 }
