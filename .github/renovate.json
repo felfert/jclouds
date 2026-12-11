@@ -12,4 +12,17 @@
       "org.yaml:snakeyaml"
   ],
   "labels": ["dependencies"]
+  "packageRules": [
+      {
+          "matchDatasources": ["maven"],
+          "registryUrls": ["https://nexus.fritz-elfert.de/repository/maven-combined/"]
+      }
+  ],
+  "hostRules": [
+      {
+          "matchHost": "nexus.fritz-elfert.de",
+          "username": "renovate",
+          "password": "{{ secrets.MAVEN_COMBINED }}"
+      }
+  ]
 }
