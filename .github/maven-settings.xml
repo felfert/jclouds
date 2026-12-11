@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven settings for GitHub Actions: route all remote repositories through
+  the nexus-fe mirror. Credentials come from the NEXUS_USERNAME and
+  NEXUS_PASSWORD repository secrets, passed as environment variables.
+  Workflows install this file as ~/.m2/settings.xml only when the secrets
+  are set; otherwise builds fall back to Maven Central.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <servers>
+    <server>
+      <id>nexus-fe</id>
+      <username>${env.NEXUS_USERNAME}</username>
+      <password>${env.NEXUS_PASSWORD}</password>
+    </server>
+  </servers>
+  <mirrors>
+    <mirror>
+      <id>nexus-fe</id>
+      <name>Maven Repository Manager running on nexus.fritz-elfert.de</name>
+      <url>https://nexus.fritz-elfert.de/repository/maven-combined/</url>
+      <mirrorOf>external:*</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>

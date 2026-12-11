@@ -22,6 +22,8 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest # Provides `jq`
+    env:
+      HAS_NEXUS: ${{ secrets.NEXUS_PASSWORD != '' }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -33,6 +35,10 @@ jobs:
           java-version: ${{ inputs.java-version || '21' }}
           cache: ${{ inputs.java-cache }}
 
+      - name: Use Maven mirror
+        if: env.HAS_NEXUS == 'true'
+        run: cp .github/maven-settings.xml ~/.m2/settings.xml
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
@@ -40,6 +46,9 @@ jobs:
 
       - name: Autobuild
         uses: github/codeql-action/autobuild@v4
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
 
       - name: Run CodeQL
         id: generate-sarif
