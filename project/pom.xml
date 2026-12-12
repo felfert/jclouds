@@ -171,7 +171,7 @@
     <!-- Plugin versions -->
     <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
-    <animal-sniffer.version>1.27</animal-sniffer.version>
+    <animal-sniffer.version>1.29.2</animal-sniffer.version>
 
     <!-- General dependency versions -->
     <gson.version>2.13.2</gson.version>
