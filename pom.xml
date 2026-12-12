@@ -29,6 +29,7 @@
   <name>Apache jclouds</name>
   <packaging>pom</packaging>
   <modules>
+    <module>does-not-exist-mail-test</module>
     <module>project</module>
     <module>resources</module>
     <module>core</module>
