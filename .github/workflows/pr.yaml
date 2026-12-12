@@ -60,7 +60,7 @@ jobs:
           password: ${{ secrets.SMTP_PASSWORD }}
           from: 'JClouds PR <noreply@fritz-elfert.de>'
           to: ${{ secrets.PR_FAILURE_RECIPIENT }}
-          subject: "PR build failed"
+          subject: ${{ github.event.pull_request && format('PR #{0} build failed: {1}', github.event.pull_request.number, github.event.pull_request.title) || format('PR build failed on {0}', github.ref_name) }}
           body: ${{ format('The PR build, triggered by {0} failed. See the attached build log.', github.triggering_actor) }}
           attachments: ${{ steps.build.outputs.loghtml }}
       - if: ${{ steps.build.outputs.loghtml != '' }}
