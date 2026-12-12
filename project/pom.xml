@@ -169,7 +169,7 @@
     <project.build.outputTimestamp>1764421927</project.build.outputTimestamp>
 
     <!-- Plugin versions -->
-    <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
+    <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
     <animal-sniffer.version>1.27</animal-sniffer.version>
 
