@@ -21,7 +21,7 @@
   "hostRules": [
       {
           "matchHost": "{{ secrets.NEXUS_MATCHHOST }}",
-          "username": "{{ secrets.NEXUS_USER }}",
+          "username": "renovate",
           "password": "{{ secrets.NEXUS_PASSWORD }}"
       }
   ]
