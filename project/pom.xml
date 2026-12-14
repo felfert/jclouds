@@ -647,6 +647,9 @@
             <target>${maven.compile.target}</target>
             <showDeprecation>false</showDeprecation>
             <showWarnings>true</showWarnings>
+            <!-- JDK 23+ no longer runs annotation processors found on the
+                 classpath implicitly; AutoValue and AutoService need them. -->
+            <proc>full</proc>
             <compilerArgs>
               <compilerArg>-Xlint</compilerArg>
               <compilerArg>-Xlint:-deprecation</compilerArg>
