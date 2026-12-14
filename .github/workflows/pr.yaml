@@ -71,5 +71,5 @@ jobs:
       uses: ./.github/workflows/security-scan.yaml
       secrets: inherit
       with:
-        java-version: "17"
+        java-version: "25"
         java-cache: maven
