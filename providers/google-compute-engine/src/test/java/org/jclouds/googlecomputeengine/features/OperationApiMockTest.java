@@ -23,7 +23,7 @@ import static org.testng.Assert.assertNull;
 
 import java.net.URI;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.googlecloud.domain.ForwardingListPage;
 import org.jclouds.googlecloud.domain.ListPage;
@@ -57,7 +57,7 @@ public class OperationApiMockTest extends BaseGoogleComputeEngineApiMockTest {
    }
 
    public void delete() throws Exception {
-      server.enqueue(new MockResponse().setBody(""));
+      server.enqueue(new MockResponse.Builder().body("").build());
 
       operationApi().delete(URI.create(url("/projects/party/global/operations/operation-1352178598164-4cdcc9d031510-4aa46279")));
       assertSent(server, "DELETE", "/projects/party/global/operations/operation-1352178598164-4cdcc9d031510-4aa46279");

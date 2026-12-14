@@ -49,7 +49,7 @@
     </dependency>
     <dependency>
       <groupId>com.squareup.okhttp3</groupId>
-      <artifactId>okhttp</artifactId>
+      <artifactId>okhttp-jvm</artifactId>
       <version>${okhttp.version}</version>
       <exclusions>
         <!--  prefer newer kotlin-stdlib from okio -->
@@ -70,12 +70,12 @@
     </dependency>
     <dependency>
       <groupId>com.squareup.okio</groupId>
-      <artifactId>okio</artifactId>
+      <artifactId>okio-jvm</artifactId>
       <version>${okio.version}</version>
     </dependency>
     <dependency>
       <groupId>com.squareup.okhttp3</groupId>
-      <artifactId>mockwebserver</artifactId>
+      <artifactId>mockwebserver3</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

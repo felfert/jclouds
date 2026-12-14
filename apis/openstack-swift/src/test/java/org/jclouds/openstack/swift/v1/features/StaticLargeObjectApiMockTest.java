@@ -23,9 +23,9 @@ import static org.testng.Assert.assertNotEquals;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.openstack.swift.v1.SwiftApi;
 import org.jclouds.openstack.swift.v1.domain.DeleteStaticLargeObjectResponse;
@@ -44,8 +44,8 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
 
    public void testReplaceManifest() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader(HttpHeaders.ETAG, "\"abcd\"")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader(HttpHeaders.ETAG, "\"abcd\"").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -67,21 +67,21 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
 
          RecordedRequest replaceRequest = server.takeRequest();
          assertRequest(replaceRequest, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject?multipart-manifest=put");
-         assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
+         assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
          assertEquals(
-               replaceRequest.getBody().readUtf8(),
+               replaceRequest.getBody().utf8(),
          "[{\"path\":\"/mycontainer/objseg1\",\"etag\":\"0228c7926b8b642dfb29554cd1f00963\",\"size_bytes\":1468006}," +
           "{\"path\":\"/mycontainer/pseudodir/seg-obj2\",\"etag\":\"5bfc9ea51a00b790717eeb934fb77b9b\",\"size_bytes\":1572864}," +
           "{\"path\":\"/other-container/seg-final\",\"etag\":\"b9c3da507d2557c1ddc51f27c54bae51\",\"size_bytes\":256}]");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testReplaceManifestUnicodeUTF8() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader(HttpHeaders.ETAG, "\"abcd\"")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader(HttpHeaders.ETAG, "\"abcd\"").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -103,7 +103,7 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
 
          RecordedRequest replaceRequest = server.takeRequest();
          assertRequest(replaceRequest, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/unic%E2%82%AAde?multipart-manifest=put");
-         assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
+         assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
 
          String expectedManifest =
              "[{\"path\":\"/mycontainer/unic₪de/slo/1\",\"etag\":\"0228c7926b8b642dfb29554cd1f00963\",\"size_bytes\":1468006}," +
@@ -114,20 +114,20 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
          long byteLength = expectedManifest.getBytes(Charsets.UTF_8).length;
 
          assertNotEquals(characterLength, byteLength);
-         assertEquals(replaceRequest.getHeader("content-length"), Long.toString(byteLength));
+         assertEquals(replaceRequest.getHeaders().get("content-length"), Long.toString(byteLength));
 
          assertEquals(
-             replaceRequest.getBody().readUtf8(),
+             replaceRequest.getBody().utf8(),
              expectedManifest);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testReplaceManifestWithHeaders() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader(HttpHeaders.ETAG, "\"abcd\"")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader(HttpHeaders.ETAG, "\"abcd\"").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -152,28 +152,28 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
 
          RecordedRequest replaceRequest = server.takeRequest();
          assertRequest(replaceRequest, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject?multipart-manifest=put");
-         assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
+         assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
 
          // Content-length is automatically determined based on manifest size
          // Setting it will result in an error
-         assertEquals(replaceRequest.getHeader("content-language"), "en");
-         assertEquals(replaceRequest.getHeader("some-header1"), "some-header-value");
+         assertEquals(replaceRequest.getHeaders().get("content-language"), "en");
+         assertEquals(replaceRequest.getHeaders().get("some-header1"), "some-header-value");
 
          assertEquals(
-               replaceRequest.getBody().readUtf8(),
+               replaceRequest.getBody().utf8(),
                "[{\"path\":\"/mycontainer/objseg1\",\"etag\":\"0228c7926b8b642dfb29554cd1f00963\",\"size_bytes\":1468006}," +
                      "{\"path\":\"/mycontainer/pseudodir/seg-obj2\",\"etag\":\"5bfc9ea51a00b790717eeb934fb77b9b\",\"size_bytes\":1572864}," +
                      "{\"path\":\"/other-container/seg-final\",\"etag\":\"b9c3da507d2557c1ddc51f27c54bae51\",\"size_bytes\":256}]");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetManifest() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/manifest_get_response.json")) ));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/manifest_get_response.json")).build() ));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -191,14 +191,14 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
          assertRequest(getRequest, "GET",
                "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject?format=json&multipart-manifest=get");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetManifestFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404).setBody(stringFromResource("/manifest_get_response.json")) ));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404).body(stringFromResource("/manifest_get_response.json")).build() ));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -213,15 +213,15 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
          assertRequest(getRequest, "GET",
                "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject?format=json&multipart-manifest=get");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDelete() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200)
-            .setBody("{\"Number Not Found\": 0, \"Response Status\": \"200 OK\", \"Errors\": [], \"Number Deleted\": 6, \"Response Body\": \"\"}")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200)
+            .body("{\"Number Not Found\": 0, \"Response Status\": \"200 OK\", \"Errors\": [], \"Number Deleted\": 6, \"Response Body\": \"\"}").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -235,15 +235,15 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
          assertThat(response.notFound()).isZero();
          assertThat(response.errors()).isEmpty();
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testAlreadyDeleted() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200)
-            .setBody("{\"Number Not Found\": 1, \"Response Status\": \"200 OK\", \"Errors\": [], \"Number Deleted\": 0, \"Response Body\": \"\"}")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200)
+            .body("{\"Number Not Found\": 1, \"Response Status\": \"200 OK\", \"Errors\": [], \"Number Deleted\": 0, \"Response Body\": \"\"}").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -257,7 +257,7 @@ public class StaticLargeObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi
          assertThat(response.notFound()).isEqualTo(1);
          assertThat(response.errors()).isEmpty();
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

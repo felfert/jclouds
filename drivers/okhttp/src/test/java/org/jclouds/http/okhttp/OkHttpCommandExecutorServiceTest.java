@@ -35,9 +35,9 @@ import jakarta.ws.rs.Produces;
 import okhttp3.ConnectionSpec;
 import okhttp3.OkHttpClient;
 import okhttp3.TlsVersion;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.http.BaseHttpCommandExecutorServiceIntegrationTest;
 import org.jclouds.http.HttpResponseException;
@@ -84,30 +84,30 @@ public class OkHttpCommandExecutorServiceTest extends BaseHttpCommandExecutorSer
 
    @Test
    public void testPatch() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("fooPATCH"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("fooPATCH").build());
       PatchApi api = api(PatchApi.class, server.url("/").toString());
       try {
          String result = api.patch("", "foo");
          // Verify that the body is properly populated
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "PATCH");
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          assertEquals(result, "fooPATCH");
          // Verify content headers are sent
-         assertNotNull(request.getHeader("Content-Type"));
-         assertNotNull(request.getHeader("Content-Length"));
-         assertEquals(request.getHeader("Content-Type"), "text/plain");
-         assertEquals(Integer.valueOf(request.getHeader("Content-Length")).intValue(), "foo".getBytes().length);
+         assertNotNull(request.getHeaders().get("Content-Type"));
+         assertNotNull(request.getHeaders().get("Content-Length"));
+         assertEquals(request.getHeaders().get("Content-Type"), "text/plain");
+         assertEquals(Integer.valueOf(request.getHeaders().get("Content-Length")).intValue(), "foo".getBytes().length);
       } finally {
          closeQuietly(api);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPatchIsRetriedOnFailure() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500),
-            new MockResponse().setBody("fooPATCH"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(),
+            new MockResponse.Builder().body("fooPATCH").build());
       PatchApi api = api(PatchApi.class, server.url("/").toString());
       try {
          String result = api.patch("", "foo");
@@ -116,22 +116,22 @@ public class OkHttpCommandExecutorServiceTest extends BaseHttpCommandExecutorSer
          // Verify that the body was properly sent in the two requests
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "PATCH");
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          request = server.takeRequest();
          assertEquals(request.getMethod(), "PATCH");
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
       } finally {
          closeQuietly(api);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPatchRedirect() throws Exception {
-      MockWebServer redirectTarget = mockWebServer(new MockResponse().setBody("fooPATCHREDIRECT"));
-      redirectTarget.useHttps(sslSocketFactory(), false);
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(302).setHeader("Location",
-            redirectTarget.url("/").toString()));
+      MockWebServer redirectTarget = mockWebServer(new MockResponse.Builder().body("fooPATCHREDIRECT").build());
+      redirectTarget.useHttps(sslSocketFactory());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(302).setHeader("Location",
+            redirectTarget.url("/").toString()).build());
       PatchApi api = api(PatchApi.class, server.url("/").toString());
       try {
          String result = api.patch("", "foo");
@@ -141,66 +141,66 @@ public class OkHttpCommandExecutorServiceTest extends BaseHttpCommandExecutorSer
          // Verify that the body was populated after the redirect
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "PATCH");
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          request = redirectTarget.takeRequest();
          assertEquals(request.getMethod(), "PATCH");
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
       } finally {
          closeQuietly(api);
-         redirectTarget.shutdown();
-         server.shutdown();
+         redirectTarget.close();
+         server.close();
       }
    }
 
    @Test
    public void testZeroLengthPatch() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       PatchApi api = api(PatchApi.class, server.url("/").toString());
       try {
          api.patchNothing("");
          assertEquals(server.getRequestCount(), 1);
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "PATCH");
-         assertEquals(request.getBody().readUtf8(), "");
+         assertEquals(request.getBody().utf8(), "");
       } finally {
          closeQuietly(api);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test(expectedExceptions = IllegalStateException.class, expectedExceptionsMessageRegExp = "CLEARTEXT-only client.*")
    public void testSSLConnectionFailsIfOnlyHttpConfigured() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
-      server.useHttps(sslSocketFactory(), false);
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
+      server.useHttps(sslSocketFactory());
       Module httpConfigModule = new ConnectionSpecModule(ConnectionSpec.CLEARTEXT);
       PatchApi api = api(PatchApi.class, server.url("/").toString(), httpConfigModule);
       try {
          api.patchNothing("");
       } finally {
          closeQuietly(api);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test(expectedExceptions = HttpResponseException.class, expectedExceptionsMessageRegExp = "CLEARTEXT communication not enabled for client.*")
    public void testHTTPConnectionFailsIfOnlySSLConfigured() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       Module httpConfigModule = new ConnectionSpecModule(ConnectionSpec.MODERN_TLS);
       PatchApi api = api(PatchApi.class, server.url("/").toString(), httpConfigModule);
       try {
          api.patchNothing("");
       } finally {
          closeQuietly(api);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testBothProtocolsSucceedIfSSLAndHTTPConfigured() throws Exception {
-      MockWebServer redirectTarget = mockWebServer(new MockResponse());
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(302).setHeader("Location",
-            redirectTarget.url("/").toString()));
-      server.useHttps(sslSocketFactory(), false);
+      MockWebServer redirectTarget = mockWebServer(new MockResponse.Builder().build());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(302).setHeader("Location",
+            redirectTarget.url("/").toString()).build());
+      server.useHttps(sslSocketFactory());
       Module httpConfigModule = new ConnectionSpecModule(ConnectionSpec.CLEARTEXT, ConnectionSpec.MODERN_TLS);
       PatchApi api = api(PatchApi.class, server.url("/").toString(), httpConfigModule);
       try {
@@ -209,15 +209,15 @@ public class OkHttpCommandExecutorServiceTest extends BaseHttpCommandExecutorSer
          assertEquals(redirectTarget.getRequestCount(), 1);
       } finally {
          closeQuietly(api);
-         server.shutdown();
-         redirectTarget.shutdown();
+         server.close();
+         redirectTarget.close();
       }
    }
 
    @Test
    public void testRestrictedSSLProtocols() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
-      server.useHttps(sslSocketFactory(), false);
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
+      server.useHttps(sslSocketFactory());
       ConnectionSpec spec = new ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS).tlsVersions(TlsVersion.TLS_1_2)
             .build();
       PatchApi api = api(PatchApi.class, server.url("/").toString(), new ConnectionSpecModule(spec));
@@ -225,10 +225,10 @@ public class OkHttpCommandExecutorServiceTest extends BaseHttpCommandExecutorSer
          api.patchNothing("");
          assertEquals(server.getRequestCount(), 1);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getTlsVersion().javaName(), "TLSv1.2");
+         assertEquals(request.getHandshake().tlsVersion().javaName(), "TLSv1.2");
       } finally {
          closeQuietly(api);
-         server.shutdown();
+         server.close();
       }
    }
 

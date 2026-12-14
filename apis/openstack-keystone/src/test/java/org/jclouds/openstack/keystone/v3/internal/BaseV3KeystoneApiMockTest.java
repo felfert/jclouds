@@ -27,9 +27,9 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.UUID;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -85,7 +85,7 @@ public class BaseV3KeystoneApiMockTest {
 
    @AfterMethod(alwaysRun = true)
    public void stop() throws IOException {
-      server.shutdown();
+      server.close();
       api.close();
    }
    
@@ -110,23 +110,23 @@ public class BaseV3KeystoneApiMockTest {
    
    protected void enqueueAuthentication(MockWebServer server) {
       authToken = UUID.randomUUID().toString();
-      server.enqueue(jsonResponse("/v3/token.json").addHeader("X-Subject-Token", authToken));
+      server.enqueue(jsonResponse("/v3/token.json").newBuilder().addHeader("X-Subject-Token", authToken).build());
    }
 
    protected MockResponse jsonResponse(String resource) {
-      return new MockResponse().addHeader("Content-Type", "application/json").setBody(stringFromResource(resource));
+      return new MockResponse.Builder().addHeader("Content-Type", "application/json").body(stringFromResource(resource)).build();
    }
 
    protected MockResponse response404() {
-      return new MockResponse().setStatus("HTTP/1.1 404 Not Found");
+      return new MockResponse.Builder().status("HTTP/1.1 404 Not Found").build();
    }
    
    protected MockResponse response201() {
-      return new MockResponse().setStatus("HTTP/1.1 201 Created");
+      return new MockResponse.Builder().status("HTTP/1.1 201 Created").build();
    }
    
    protected MockResponse response204() {
-      return new MockResponse().setStatus("HTTP/1.1 204 No Content");
+      return new MockResponse.Builder().status("HTTP/1.1 204 No Content").build();
    }
 
    protected String stringFromResource(String resourceName) {
@@ -160,14 +160,14 @@ public class BaseV3KeystoneApiMockTest {
    private RecordedRequest assertSentNoAuth(MockWebServer server, String method, String path) throws InterruptedException {
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getMethod(), method);
-      assertEquals(request.getPath(), path);
-      assertEquals(request.getHeader("Accept"), "application/json");
+      assertEquals(request.getTarget(), path);
+      assertEquals(request.getHeaders().get("Accept"), "application/json");
       return request;
    }
 
    protected RecordedRequest assertSent(MockWebServer server, String method, String path) throws InterruptedException {
       RecordedRequest request = assertSentNoAuth(server, method, path);
-      assertEquals(request.getHeader("X-Auth-Token"), authToken);
+      assertEquals(request.getHeaders().get("X-Auth-Token"), authToken);
       return request;
    }
 
@@ -179,8 +179,8 @@ public class BaseV3KeystoneApiMockTest {
    }
    
    private void assertBody(RecordedRequest request, String body) {
-      assertEquals(request.getHeader("Content-Type"), "application/json");
-      assertEquals(parser.parse(request.getBody().readUtf8()), parser.parse(body));
+      assertEquals(request.getHeaders().get("Content-Type"), "application/json");
+      assertEquals(parser.parse(request.getBody().utf8()), parser.parse(body));
    }
 
    protected Token tokenFromResource(String resource) {

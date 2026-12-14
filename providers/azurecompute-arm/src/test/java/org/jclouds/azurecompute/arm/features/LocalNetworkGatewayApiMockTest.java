@@ -42,7 +42,7 @@ public class LocalNetworkGatewayApiMockTest extends BaseAzureComputeApiMockTest 
    private final String apiVersion = "api-version=2018-02-01";
 
    public void createOrUpdateLocalNetworkGateway() throws InterruptedException {
-      server.enqueue(jsonResponse("/localnetworkgatewaycreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/localnetworkgatewaycreate.json").newBuilder().code(200).build());
       LocalNetworkGatewayApi gwapi = api.getLocalNetworkGatewayApi(resourcegroup);
 
       AddressSpace localAddresses = AddressSpace.create(ImmutableList.of("192.168.0.0/24"));
@@ -65,7 +65,7 @@ public class LocalNetworkGatewayApiMockTest extends BaseAzureComputeApiMockTest 
    }
 
    public void getLocalNetworkGateway() throws InterruptedException {
-      server.enqueue(jsonResponse("/localnetworkgatewayget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/localnetworkgatewayget.json").newBuilder().code(200).build());
       LocalNetworkGatewayApi gwapi = api.getLocalNetworkGatewayApi(resourcegroup);
 
       LocalNetworkGateway gw = gwapi.get(name);
@@ -93,7 +93,7 @@ public class LocalNetworkGatewayApiMockTest extends BaseAzureComputeApiMockTest 
    }
 
    public void listLocalNetworkGateways() throws InterruptedException {
-      server.enqueue(jsonResponse("/localnetworkgatewaylist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/localnetworkgatewaylist.json").newBuilder().code(200).build());
       LocalNetworkGatewayApi gwapi = api.getLocalNetworkGatewayApi(resourcegroup);
 
       List<LocalNetworkGateway> gws = gwapi.list();

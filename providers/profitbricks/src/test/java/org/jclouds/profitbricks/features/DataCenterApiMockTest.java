@@ -25,8 +25,8 @@ import static org.testng.Assert.fail;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.DataCenter;
@@ -45,7 +45,7 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetAllDataCenters() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenters.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenters.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -57,14 +57,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(dataCenters.size(), 2);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllDataCentersReturning404() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -75,14 +75,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(dataCenters.isEmpty());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenter.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenter.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -96,14 +96,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(dataCenter.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExistingDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -115,14 +115,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertNull(dataCenter);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetDataCenterState() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenter-state.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenter-state.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -136,14 +136,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(state, ProvisioningState.AVAILABLE);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testCreateDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenter-created.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenter-created.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -162,7 +162,7 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(dataCenter.version(), 1);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -181,7 +181,7 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testUpdateDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenter-updated.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenter-updated.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -203,14 +203,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(dataCenter.version(), 2);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testClearDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenter-cleared.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenter-cleared.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -227,14 +227,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(dataCenter.version(), 3);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/datacenter/datacenter-deleted.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/datacenter/datacenter-deleted.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -248,14 +248,14 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteNonExistingDataCenter() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -266,7 +266,7 @@ public class DataCenterApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

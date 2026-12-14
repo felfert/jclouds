@@ -20,8 +20,8 @@ import com.google.common.base.Optional;
 import com.google.common.collect.FluentIterable;
 import com.google.common.collect.ImmutableSet;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.nova.v2_0.NovaApi;
 import org.jclouds.openstack.nova.v2_0.domain.regionscoped.Hypervisor;
@@ -48,17 +48,17 @@ public class HypervisorApiMockTest extends BaseOpenStackMockTest<NovaApi> {
    @BeforeMethod
    public void setupMockServer(Method method) throws IOException {
       servers.put(method.getName(), mockOpenStackServer());
-      servers.get(method.getName()).enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      servers.get(method.getName()).enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
    }
 
    @AfterMethod
    public void tearDownMockServer(Method method) throws IOException {
-      servers.get(method.getName()).shutdown();
+      servers.get(method.getName()).close();
    }
 
    public void testWhenNamespaceInExtensionsListHypervisorPresent(Method method) throws Exception {
       MockWebServer server = servers.get(method.getName());
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list_full.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list_full.json")).build()));
 
       NovaApi novaApi = api(server.url("/").toString(), "openstack-nova");
       assertEquals(novaApi.getConfiguredRegions(), ImmutableSet.of("RegionOne", "RegionTwo", "RegionThree"));
@@ -72,7 +72,7 @@ public class HypervisorApiMockTest extends BaseOpenStackMockTest<NovaApi> {
 
    public void testWhenNamespaceNotInExtensionsListHypervisorPresent(Method method) throws Exception {
       MockWebServer server = servers.get(method.getName());
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
 
       NovaApi novaApi = api(server.url("/").toString(), "openstack-nova");
       assertEquals(novaApi.getConfiguredRegions(), ImmutableSet.of("RegionOne", "RegionTwo", "RegionThree"));
@@ -86,8 +86,8 @@ public class HypervisorApiMockTest extends BaseOpenStackMockTest<NovaApi> {
 
    public void testListHypervisor(Method method) throws Exception {
       MockWebServer server = servers.get(method.getName());
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list_full.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/hypervisor_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list_full.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/hypervisor_list.json")).build()));
 
       NovaApi novaApi = api(server.url("/").toString(), "openstack-nova");
       assertEquals(novaApi.getConfiguredRegions(), ImmutableSet.of("RegionOne", "RegionTwo", "RegionThree"));
@@ -105,8 +105,8 @@ public class HypervisorApiMockTest extends BaseOpenStackMockTest<NovaApi> {
 
    public void testListInDetail(Method method) throws Exception {
       MockWebServer server = servers.get(method.getName());
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list_full.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/hypervisor_details.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list_full.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/hypervisor_details.json")).build()));
 
       NovaApi novaApi = api(server.url("/").toString(), "openstack-nova");
       assertEquals(novaApi.getConfiguredRegions(), ImmutableSet.of("RegionOne", "RegionTwo", "RegionThree"));

@@ -19,8 +19,8 @@ package org.jclouds.profitbricks.http;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.http.HttpResponseException;
 import org.jclouds.profitbricks.ProfitBricksApi;
@@ -47,7 +47,7 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
    @Test
    public void testNotFound() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(500).setBody(payloadFromResource("/fault-404.xml")));
+      server.enqueue(new MockResponse.Builder().code(500).body(payloadFromResource("/fault-404.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url("/").url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -60,14 +60,14 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
          assertTrue(ex instanceof ResourceNotFoundException, "Exception should be an ResourceNotFoundException");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testBadRequest() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(500).setBody(payloadFromResource("/fault-400.xml")));
+      server.enqueue(new MockResponse.Builder().code(500).body(payloadFromResource("/fault-400.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url("/").url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -79,14 +79,14 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
          assertTrue(ex instanceof IllegalArgumentException, "Exception should be an IllegalArgumentException");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testUnauthorized() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(401).setBody(payloadFromResource("/html/fault-401.html")));
+      server.enqueue(new MockResponse.Builder().code(401).body(payloadFromResource("/html/fault-401.html")).build());
 
       ProfitBricksApi pbApi = api(server.url("/").url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -98,14 +98,14 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
          assertTrue(ex instanceof AuthorizationException, "Exception should be an AuthorizationException");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testOverLimitSettings() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(503).setBody(payloadFromResource("/fault-413.xml")));
+      server.enqueue(new MockResponse.Builder().code(503).body(payloadFromResource("/fault-413.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url("/").url());
       ServerApi api = pbApi.serverApi();
@@ -123,7 +123,7 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
          assertTrue(ex instanceof InsufficientResourcesException, "Exception should be InsufficientResourcesException");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -131,7 +131,7 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
    public void testServiceUnderMaintenance() throws Exception {
       MockWebServer server = mockWebServer();
       for (int i = 0; i <= MAX_RETRIES; i++)  // jclouds retries 5 times
-         server.enqueue(new MockResponse().setStatus(statusLine503ok()).setBody(payloadFromResource("/html/maintenance-503.html")));
+         server.enqueue(new MockResponse.Builder().status(statusLine503ok()).body(payloadFromResource("/html/maintenance-503.html")).build());
 
       ProfitBricksApi pbApi = api(server.url("/").url());
       DataCenterApi api = pbApi.dataCenterApi();
@@ -143,7 +143,7 @@ public class ResponseStatusFromPayloadHttpCommandExecutorServiceTest extends Bas
          assertTrue(ex instanceof HttpResponseException, "Exception should be HttpResponseException");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 

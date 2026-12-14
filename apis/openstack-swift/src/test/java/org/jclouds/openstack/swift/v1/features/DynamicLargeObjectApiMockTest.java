@@ -21,9 +21,9 @@ import static com.google.common.net.HttpHeaders.ETAG;
 import static org.jclouds.openstack.swift.v1.reference.SwiftHeaders.OBJECT_METADATA_PREFIX;
 import static org.testng.Assert.assertEquals;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.io.Payloads;
 import org.jclouds.openstack.swift.v1.SwiftApi;
@@ -44,10 +44,10 @@ public final class DynamicLargeObjectApiMockTest extends BaseOpenStackMockTest<S
    @Test
    public void uploadLargeFile() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(new MockResponse().setBody("").addHeader(ETAG, "89d903bc35dede724fd52c51437ff5fd"));
-      server.enqueue(new MockResponse().setBody("").addHeader(ETAG, "d41d8cd98f00b204e9800998ecf8427e"));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader("X-Object-Manifest", "myContainer/myObject")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(new MockResponse.Builder().body("").addHeader(ETAG, "89d903bc35dede724fd52c51437ff5fd").build());
+      server.enqueue(new MockResponse.Builder().body("").addHeader(ETAG, "d41d8cd98f00b204e9800998ecf8427e").build());
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader("X-Object-Manifest", "myContainer/myObject").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -62,24 +62,24 @@ public final class DynamicLargeObjectApiMockTest extends BaseOpenStackMockTest<S
          RecordedRequest uploadRequest = server.takeRequest();
          assertEquals(uploadRequest.getRequestLine(),
                "PUT /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObjectTest1 HTTP/1.1");
-         assertEquals(uploadRequest.getBody().readUtf8(), "data1");
+         assertEquals(uploadRequest.getBody().utf8(), "data1");
 
          RecordedRequest uploadRequestManifest = server.takeRequest();
          assertRequest(uploadRequestManifest, "PUT",
                "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObjectTest");
-         assertEquals(uploadRequestManifest.getHeader(OBJECT_METADATA_PREFIX + "MyFoo"), "Bar");
+         assertEquals(uploadRequestManifest.getHeaders().get(OBJECT_METADATA_PREFIX + "MyFoo"), "Bar");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    @SuppressWarnings("deprecation")
    public void testReplaceManifest() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader(HttpHeaders.ETAG, "\"abcd\"")));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader("X-Object-Manifest", "myContainer/myObject")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader(HttpHeaders.ETAG, "\"abcd\"").build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader("X-Object-Manifest", "myContainer/myObject").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -92,18 +92,18 @@ public final class DynamicLargeObjectApiMockTest extends BaseOpenStackMockTest<S
          RecordedRequest replaceRequest = server.takeRequest();
          assertRequest(replaceRequest, "PUT",
                "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject");
-         assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
+         assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    @SuppressWarnings("deprecation")
    public void testReplaceManifestUnicodeUTF8() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader(HttpHeaders.ETAG, "\"abcd\"")));
-      server.enqueue(addCommonHeaders(new MockResponse().addHeader("X-Object-Manifest", "myContainer/myObject")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader(HttpHeaders.ETAG, "\"abcd\"").build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().addHeader("X-Object-Manifest", "myContainer/myObject").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -116,9 +116,9 @@ public final class DynamicLargeObjectApiMockTest extends BaseOpenStackMockTest<S
          RecordedRequest replaceRequest = server.takeRequest();
          assertRequest(replaceRequest, "PUT",
                "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/unic%E2%82%AAde");
-         assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
+         assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + "myfoo"), "Bar");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

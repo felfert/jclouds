@@ -20,8 +20,8 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.softlayer.SoftLayerApi;
 import org.jclouds.softlayer.internal.BaseSoftLayerMockTest;
@@ -37,47 +37,47 @@ import org.testng.annotations.Test;
 public class DatacenterApiMockTest extends BaseSoftLayerMockTest {
 
    public void testListDatacenters() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/datacenter_list.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/datacenter_list.json")).build());
       DatacenterApi api = getDatacenterApi(server);
       try {
          assertEquals(api.listDatacenters(), new DatacentersParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Location_Datacenter/Datacenters?objectMask=locationAddress%3Bregions");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
 
    public void testEmptyListDatacenters() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       DatacenterApi api = getDatacenterApi(server);
       try {
          assertTrue(api.listDatacenters().isEmpty());
          assertSent(server, "GET", "/SoftLayer_Location_Datacenter/Datacenters?objectMask=locationAddress%3Bregions");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetDatacenter() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/datacenter_get.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/datacenter_get.json")).build());
       DatacenterApi api = getDatacenterApi(server);
       try {
          assertEquals(api.getDatacenter(265592), new DatacenterParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Location_Datacenter/265592?objectMask=locationAddress%3Bregions");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNullDatacenter() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       DatacenterApi api = getDatacenterApi(server);
       try {
          assertNull(api.getDatacenter(265592));
          assertSent(server, "GET", "/SoftLayer_Location_Datacenter/265592?objectMask=locationAddress%3Bregions");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

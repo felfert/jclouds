@@ -42,7 +42,7 @@ public class AvailabilitySetApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createAvailabilitySet() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/availabilitysetcreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/availabilitysetcreate.json").newBuilder().code(200).build());
 
       AvailabilitySetApi asApi = api.getAvailabilitySetApi(resourcegroup);
 
@@ -63,7 +63,7 @@ public class AvailabilitySetApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void getAvailabilitySet() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/availabilitysetget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/availabilitysetget.json").newBuilder().code(200).build());
 
       AvailabilitySetApi asApi = api.getAvailabilitySetApi(resourcegroup);
 
@@ -94,7 +94,7 @@ public class AvailabilitySetApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void listAvailabilitySets() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/availabilitysetlist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/availabilitysetlist.json").newBuilder().code(200).build());
 
       AvailabilitySetApi asApi = api.getAvailabilitySetApi(resourcegroup);
 

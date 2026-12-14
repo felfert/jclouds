@@ -21,7 +21,7 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.Date;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.domain.Metric;
 import org.jclouds.azurecompute.arm.domain.MetricData;
@@ -55,7 +55,7 @@ public class MetricsApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testEmptyList() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final MetricsApi metricsAPI = api.getMetricsApi(resourceId);
 

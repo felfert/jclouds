@@ -26,9 +26,9 @@ import static org.testng.Assert.assertTrue;
 import java.io.IOException;
 import java.util.Properties;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -63,11 +63,11 @@ public class TempAuthMockTest {
   }
    
    private void test(Properties overrides, String identityHeaderName, String identityHeaderPass) throws Exception{
-       tempAuthServer.enqueue(new MockResponse().setResponseCode(204)
+       tempAuthServer.enqueue(new MockResponse.Builder().code(204)
             .addHeader("X-Auth-Token", "token")
-            .addHeader("X-Storage-Url", swiftServer.url("").toString()));
+            .addHeader("X-Storage-Url", swiftServer.url("").toString()).build());
 
-      swiftServer.enqueue(new MockResponse().setBody("[{\"name\":\"test_container_1\",\"count\":2,\"bytes\":78}]"));
+      swiftServer.enqueue(new MockResponse.Builder().body("[{\"name\":\"test_container_1\",\"count\":2,\"bytes\":78}]").build());
 
       SwiftApi api = api(tempAuthServer.url("").toString(), overrides);
 
@@ -78,15 +78,15 @@ public class TempAuthMockTest {
 
       RecordedRequest auth = tempAuthServer.takeRequest();
       assertEquals(auth.getMethod(), "GET");
-      assertEquals(auth.getHeader(identityHeaderName), "user");
-      assertEquals(auth.getHeader(identityHeaderPass), "password");
+      assertEquals(auth.getHeaders().get(identityHeaderName), "user");
+      assertEquals(auth.getHeaders().get(identityHeaderPass), "password");
 
       // list request went to the destination specified in X-Storage-Url.
       RecordedRequest listContainers = swiftServer.takeRequest();
       assertEquals(listContainers.getMethod(), "GET");
-      assertThat(listContainers.getPath().contains("?format=json"));
-      assertEquals(listContainers.getHeader("Accept"), APPLICATION_JSON);
-      assertEquals(listContainers.getHeader("X-Auth-Token"), "token");
+      assertThat(listContainers.getTarget().contains("?format=json"));
+      assertEquals(listContainers.getHeaders().get("Accept"), APPLICATION_JSON);
+      assertEquals(listContainers.getHeaders().get("X-Auth-Token"), "token");
    }
 
    private SwiftApi api(String authUrl, Properties overrides) throws IOException {
@@ -110,7 +110,7 @@ public class TempAuthMockTest {
 
    @AfterMethod(alwaysRun = true)
    public void stop() throws IOException {
-      tempAuthServer.shutdown();
-      swiftServer.shutdown();
+      tempAuthServer.close();
+      swiftServer.close();
    }
 }

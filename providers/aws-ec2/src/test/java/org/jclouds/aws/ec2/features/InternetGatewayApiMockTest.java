@@ -25,7 +25,7 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.AWSResponseException;
 import org.jclouds.aws.ec2.domain.InternetGateway;
@@ -79,7 +79,7 @@ public class InternetGatewayApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void attachInternetGatewayNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       final Boolean attached = gatewayApi().attachInternetGateway(DEFAULT_REGION, "igw-fada7c9c", "vpc-6250b91b");
       assertFalse(attached, "Somehow attached gateway despite NotFound response");
@@ -102,7 +102,7 @@ public class InternetGatewayApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void detachInternetGatewayNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       final Boolean detached = gatewayApi().detachInternetGateway(DEFAULT_REGION, "igw-fada7c9c", "vpc-6250b91b");
       assertFalse(detached, "Non-existent gateway somehow successfully detached");
@@ -131,7 +131,7 @@ public class InternetGatewayApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void getInternetGatewayNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       final String igwId = "igw-fada7c9c";
       final FluentIterable<InternetGateway> internetGateways =
@@ -182,7 +182,7 @@ public class InternetGatewayApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deleteInternetGatewayNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       final boolean deleted = gatewayApi().deleteInternetGateway(DEFAULT_REGION, "igw-fada7c9c");
       assertFalse(deleted, "Somehow deleted a gateway that does not exist");

@@ -70,7 +70,7 @@ public class NetworkSecurityGroupApiMockTest extends BaseAzureComputeApiMockTest
    public void createNetworkSecurityGroup() throws InterruptedException {
       NetworkSecurityGroup nsg = createGroup();
 
-      server.enqueue(jsonResponse("/networksecuritygroupcreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecuritygroupcreate.json").newBuilder().code(200).build());
       final NetworkSecurityGroupApi nsgApi = api.getNetworkSecurityGroupApi(resourcegroup);
 
       String path = String.format("/subscriptions/%s/resourcegroups/%s/providers/Microsoft.Network/networkSecurityGroups/%s?%s", subscriptionid, resourcegroup, DEFAULT_NSG_NAME, apiVersion);
@@ -85,7 +85,7 @@ public class NetworkSecurityGroupApiMockTest extends BaseAzureComputeApiMockTest
    }
 
    public void getNetworkSecurityGroup() throws InterruptedException {
-      server.enqueue(jsonResponse("/networksecuritygroupget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecuritygroupget.json").newBuilder().code(200).build());
 
       final NetworkSecurityGroupApi nsgApi = api.getNetworkSecurityGroupApi(resourcegroup);
       NetworkSecurityGroup result = nsgApi.get(DEFAULT_NSG_NAME);
@@ -112,7 +112,7 @@ public class NetworkSecurityGroupApiMockTest extends BaseAzureComputeApiMockTest
    }
 
    public void listNetworkSecurityGroups() throws InterruptedException {
-      server.enqueue(jsonResponse("/networksecuritygrouplist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecuritygrouplist.json").newBuilder().code(200).build());
 
       final NetworkSecurityGroupApi nsgApi = api.getNetworkSecurityGroupApi(resourcegroup);
       List<NetworkSecurityGroup> result = nsgApi.list();
@@ -125,7 +125,7 @@ public class NetworkSecurityGroupApiMockTest extends BaseAzureComputeApiMockTest
    }
 
    public void listAllNetworkSecurityGroups() throws InterruptedException {
-      server.enqueue(jsonResponse("/networksecuritygrouplistall.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecuritygrouplistall.json").newBuilder().code(200).build());
 
       final NetworkSecurityGroupApi nsgApi = api.getNetworkSecurityGroupApi(resourcegroup);
       List<NetworkSecurityGroup> result = nsgApi.listAll();

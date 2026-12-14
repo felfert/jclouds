@@ -132,7 +132,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void createVault() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultcreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultcreate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Vault vault = vaultApi.createOrUpdateVault(vaultName, location, VaultProperties.builder()
               .tenantId(this.tenantId)
@@ -200,7 +200,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listVaults() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlist.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Vault> vaults = vaultApi.listVaults();
 
@@ -230,7 +230,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getVault() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultget.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Vault vault = vaultApi.getVault(vaultName);
 
@@ -315,7 +315,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listDeletedVaults() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistdeleted.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistdeleted.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<DeletedVault> vaults = vaultApi.listDeletedVaults();
 
@@ -344,7 +344,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getDeletedVault() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetdeleted.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetdeleted.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedVault vault = vaultApi.getDeletedVault(location, vaultName);
 
@@ -376,7 +376,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
 
    // Key mock tests
    public void listKeys() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistkeys.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistkeys.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Key> keys = vaultApi.listKeys(vaultUri);
 
@@ -399,7 +399,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void createKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultcreatekey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultcreatekey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyAttributes keyAttr = KeyAttributes.create(true, null, null, null, null, null);
       KeyBundle keyBundle = vaultApi.createKey(vaultUri,
@@ -420,7 +420,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void importKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultcreatekey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultcreatekey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyAttributes keyAttr = KeyAttributes.create(true, null, null, null, null, null);
       List<String> keyOps = new ArrayList<String>();
@@ -464,7 +464,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetkey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetkey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyBundle key = vaultApi.getKey(vaultUri, KEY_NAME);
 
@@ -487,7 +487,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void deleteKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultdeletekey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultdeletekey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedKeyBundle key = vaultApi.deleteKey(vaultUri, KEY_NAME);
 
@@ -510,7 +510,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getKeyVersions() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetkeyversions.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetkeyversions.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Key> keys = vaultApi.getKeyVersions(vaultUri, KEY_NAME);
 
@@ -534,7 +534,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatekey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatekey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Map<String, String> tags = new HashMap<String, String>();
       tags.put("purpose", "testing");
@@ -548,7 +548,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateKeyWithVersion() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatekeywithversion.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatekeywithversion.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       String keyVersion = "bd6566ec707e4ad89f4ab9577d9d0bef";
       Map<String, String> tags = new HashMap<String, String>();
@@ -563,7 +563,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void backupKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultbackupkey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultbackupkey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       String keyBackup = vaultApi.backupKey(vaultUri, KEY_NAME);
 
@@ -575,7 +575,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void restoreKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultrestorekey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultrestorekey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyBundle restoredKey = vaultApi.restoreKey(vaultUri, keyBackup);
 
@@ -587,7 +587,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listDeletedKeys() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistdeletedkeys.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistdeletedkeys.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<DeletedKeyBundle> keys = vaultApi.listDeletedKeys(vaultUri);
 
@@ -610,7 +610,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getDeletedKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetdeletedkey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetdeletedkey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedKeyBundle key = vaultApi.getDeletedKey(vaultUri, RECOVERABLE_KEY_NAME);
 
@@ -633,7 +633,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void recoverDeletedKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultrecoverdeletedkey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultrecoverdeletedkey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyBundle key = vaultApi.recoverDeletedKey(vaultUri, RECOVERABLE_KEY_NAME);
 
@@ -667,7 +667,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void encrypt() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultkeyencrypt.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultkeyencrypt.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyOperationResult encryptResult = vaultApi.encrypt(vaultUri,
               KEY_NAME,
@@ -684,7 +684,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void decrypt() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultkeydecrypt.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultkeydecrypt.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyOperationResult decryptResult = vaultApi.decrypt(vaultUri,
               KEY_NAME,
@@ -701,7 +701,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void sign() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultkeysign.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultkeysign.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyOperationResult signResult = vaultApi.sign(vaultUri,
               KEY_NAME,
@@ -718,7 +718,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void verify() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultkeyverify.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultkeyverify.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       boolean verifyResult = vaultApi.verify(vaultUri,
               KEY_NAME,
@@ -735,7 +735,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void wrap() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultkeywrap.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultkeywrap.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyOperationResult wrapResult = vaultApi.wrap(vaultUri,
               KEY_NAME,
@@ -752,7 +752,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void unwrap() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultkeyunwrap.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultkeyunwrap.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       KeyOperationResult unwrapResult = vaultApi.unwrap(vaultUri,
               KEY_NAME,
@@ -770,7 +770,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
 
    // Secret mock tests
    public void listSecrets() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistsecrets.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistsecrets.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Secret> secrets = vaultApi.listSecrets(vaultUri);
 
@@ -793,7 +793,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void setSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultsetsecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultsetsecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       SecretAttributes attributes = SecretAttributes.create(true, null, null, null, null, null);
       SecretBundle secretBundle = vaultApi.setSecret(vaultUri,
@@ -812,7 +812,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetsecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetsecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       SecretBundle secret = vaultApi.getSecret(vaultUri, SECRET_NAME, null);
 
@@ -835,7 +835,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void deleteSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultdeletesecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultdeletesecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedSecretBundle secret = vaultApi.deleteSecret(vaultUri, SECRET_NAME);
 
@@ -858,7 +858,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getSecretVersions() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetsecretversions.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetsecretversions.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Secret> secrets = vaultApi.getSecretVersions(vaultUri, SECRET_NAME);
 
@@ -882,7 +882,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatekey.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatekey.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Map<String, String> tags = new HashMap<String, String>();
       tags.put("purpose", "testing");
@@ -896,7 +896,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateSecretWithVersion() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatesecretwithversion.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatesecretwithversion.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       String secretVersion = "b936ececbc674f3bb1367ae50d28ada0";
       Map<String, String> tags = new HashMap<String, String>();
@@ -911,7 +911,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void backupSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultbackupsecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultbackupsecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       String secretBackup = vaultApi.backupSecret(vaultUri, SECRET_NAME);
 
@@ -923,7 +923,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void restoreSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultrestoresecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultrestoresecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       SecretBundle restoredSecret = vaultApi.restoreSecret(vaultUri, secretBackup);
 
@@ -935,7 +935,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listDeletedSecrets() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistdeletedsecrets.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistdeletedsecrets.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<DeletedSecretBundle> secrets = vaultApi.listDeletedSecrets(vaultUri);
 
@@ -958,7 +958,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getDeletedSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetdeletedsecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetdeletedsecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedSecretBundle secret = vaultApi.getDeletedSecret(vaultUri, RECOVERABLE_SECRET_NAME);
 
@@ -981,7 +981,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void recoverDeletedSecret() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultrecoverdeletedsecret.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultrecoverdeletedsecret.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       SecretBundle secret = vaultApi.recoverDeletedSecret(vaultUri, RECOVERABLE_SECRET_NAME);
 
@@ -1015,7 +1015,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void createCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultcreatecertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultcreatecertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificatePolicy policy = CertificatePolicy.create(null,
               CERTIFICATE_NAME,
@@ -1040,7 +1040,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetcertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetcertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificateBundle cert = vaultApi.getCertificate(vaultUri, CERTIFICATE_NAME, null);
 
@@ -1063,7 +1063,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void deleteCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultdeletecertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultdeletecertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedCertificateBundle cert = vaultApi.deleteCertificate(vaultUri, CERTIFICATE_NAME);
 
@@ -1086,7 +1086,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listCertificates() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistcertificates.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistcertificates.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Certificate> certs = vaultApi.getCertificates(vaultUri);
 
@@ -1109,7 +1109,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listDeletedCertificates() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistdeletedcertificates.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistdeletedcertificates.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<DeletedCertificate> certs = vaultApi.getDeletedCertificates(vaultUri);
 
@@ -1132,7 +1132,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getDeletedCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetdeletedcertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetdeletedcertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       DeletedCertificateBundle cert = vaultApi.getDeletedCertificate(vaultUri, RECOVERABLE_CERTIFICATE_NAME);
 
@@ -1155,7 +1155,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void recoverDeletedCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultrecoverdeletedcertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultrecoverdeletedcertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificateBundle cert = vaultApi.recoverDeletedCertificate(vaultUri, RECOVERABLE_CERTIFICATE_NAME);
 
@@ -1189,7 +1189,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listCertificateVersions() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistcertificateversions.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistcertificateversions.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Certificate> certs = vaultApi.getCertificateVersions(vaultUri, CERTIFICATE_NAME);
 
@@ -1212,7 +1212,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatecertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatecertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Map<String, String> tags = new HashMap<String, String>();
       tags.put("selfsigned", "true");
@@ -1256,7 +1256,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void importCertificate() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultimportcertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultimportcertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       String certPem = IMPORTABLE_CERTIFICATE_PEM;
       CertificateBundle certBundle = null;
@@ -1290,7 +1290,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void mergeCertificate() throws InterruptedException {
       // Merging a certificate is for when a CSR is signed by an external CA
-      server.enqueue(jsonResponse("/vaultmergecertificate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultmergecertificate.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificateAttributes attributes = CertificateAttributes.create(null, true, null, null, null, null);
       CertificateBundle certBundle = vaultApi.mergeCertificate(
@@ -1309,7 +1309,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getCertificateOperation() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetcertificateoperation.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetcertificateoperation.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificateOperation certOp = vaultApi.getCertificateOperation(vaultUri, CERTIFICATE_NAME);
 
@@ -1332,7 +1332,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateCertificateOperation() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatecertificateoperation.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatecertificateoperation.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificateOperation certOp = vaultApi.updateCertificateOperation(vaultUri, CERTIFICATE_NAME, true);
 
@@ -1344,7 +1344,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void deleteCertificateOperation() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultdeletecertificateoperation.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultdeletecertificateoperation.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificateOperation certOp = vaultApi.deleteCertificateOperation(vaultUri, CERTIFICATE_NAME);
 
@@ -1367,7 +1367,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void setCertificateIssuer() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultsetcertificateissuer.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultsetcertificateissuer.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       AdministrationDetails adminDetail = AdministrationDetails.create(
               "adminguy@certsforme.com",
@@ -1403,7 +1403,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listCertificateIssuers() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultlistcertificateissuers.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultlistcertificateissuers.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<CertificateIssuer> issuers = vaultApi.getCertificateIssuers(vaultUri);
 
@@ -1426,7 +1426,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getCertificateIssuer() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetcertificateissuer.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetcertificateissuer.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       IssuerBundle issuer = vaultApi.getCertificateIssuer(vaultUri, CERTIFICATE_ISSUER_NAME);
 
@@ -1449,7 +1449,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateCertificateIssuer() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatecertificateissuer.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatecertificateissuer.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       AdministrationDetails adminDetail = AdministrationDetails.create(
               "adminguy@certsforme.com",
@@ -1480,7 +1480,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void deleteCertificateIssuer() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultdeletecertificateissuer.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultdeletecertificateissuer.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       IssuerBundle issuer = vaultApi.deleteCertificateIssuer(vaultUri, CERTIFICATE_ISSUER_NAME);
 
@@ -1503,7 +1503,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getCertificateContacts() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetcertificatecontacts.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetcertificatecontacts.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Contacts contacts = vaultApi.getCertificateContacts(vaultUri);
 
@@ -1532,7 +1532,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void setCertificateContacts() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultsetcertificatecontacts.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultsetcertificatecontacts.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       List<Contact> contactsIn = new ArrayList<Contact>();
       contactsIn.add(Contact.create("foo@bar.com", "Foo bar", "867-5309"));
@@ -1547,7 +1547,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void deleteCertificateContacts() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultdeletecertificatecontacts.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultdeletecertificatecontacts.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       Contacts contacts = vaultApi.deleteCertificateContacts(vaultUri);
 
@@ -1571,7 +1571,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getCertificatePolicy() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultgetcertificatepolicy.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultgetcertificatepolicy.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificatePolicy policy = vaultApi.getCertificatePolicy(vaultUri, CERTIFICATE_NAME);
 
@@ -1594,7 +1594,7 @@ public class VaultApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void updateCertificatePolicy() throws InterruptedException {
-      server.enqueue(jsonResponse("/vaultupdatecertificatepolicy.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/vaultupdatecertificatepolicy.json").newBuilder().code(200).build());
       final VaultApi vaultApi = api.getVaultApi(resourceGroup);
       CertificatePolicy policy = vaultApi.updateCertificatePolicy(
               vaultUri,

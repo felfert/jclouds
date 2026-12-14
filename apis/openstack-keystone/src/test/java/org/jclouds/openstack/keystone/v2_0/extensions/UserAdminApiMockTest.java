@@ -19,9 +19,9 @@ package org.jclouds.openstack.keystone.v2_0.extensions;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.openstack.keystone.v2_0.KeystoneApi;
 import org.jclouds.openstack.keystone.v2_0.domain.User;
@@ -39,10 +39,10 @@ public class UserAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
 
    public void createUser() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(
-            stringFromResource("/user_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(
+            stringFromResource("/user_create_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -60,19 +60,19 @@ public class UserAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          RecordedRequest createUserRequest = server.takeRequest();
          assertEquals(createUserRequest.getRequestLine(), "POST /users HTTP/1.1");
          assertEquals(
-               createUserRequest.getBody().readUtf8(),
+               createUserRequest.getBody().utf8(),
                "{\"user\":{\"name\":\"jqsmith\",\"tenantId\":\"12345\",\"password\":\"jclouds-password\",\"email\":\"john.smith@example.org\",\"enabled\":true}}");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void updateUser() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/user_update_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/user_update_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -90,18 +90,18 @@ public class UserAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          RecordedRequest updateUserRequest = server.takeRequest();
          assertEquals(updateUserRequest.getRequestLine(), "PUT /users/u1000 HTTP/1.1");
          assertEquals(
-               updateUserRequest.getBody().readUtf8(),
+               updateUserRequest.getBody().utf8(),
                "{\"user\":{\"name\":\"jqsmith-renamed\",\"email\":\"john.smith.renamed@example.org\",\"password\":\"jclouds-password\",\"enabled\":false}}");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void deleteUser() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -114,7 +114,7 @@ public class UserAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          RecordedRequest updateUserRequest = server.takeRequest();
          assertEquals(updateUserRequest.getRequestLine(), "DELETE /users/u1000 HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

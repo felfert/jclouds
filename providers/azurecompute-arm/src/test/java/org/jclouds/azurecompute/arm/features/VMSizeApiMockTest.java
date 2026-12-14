@@ -16,7 +16,7 @@
  */
 package org.jclouds.azurecompute.arm.features;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.domain.VMSize;
 import org.jclouds.azurecompute.arm.internal.BaseAzureComputeApiMockTest;
@@ -47,7 +47,7 @@ public class VMSizeApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testEmptyList() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final VMSizeApi vmSizeAPI = api.getVMSizeApi("location");
 

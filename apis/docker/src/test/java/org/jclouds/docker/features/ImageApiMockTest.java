@@ -22,8 +22,8 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.docker.DockerApi;
 import org.jclouds.docker.config.DockerParserModule;
@@ -45,68 +45,68 @@ import com.google.common.collect.ImmutableList;
 public class ImageApiMockTest extends BaseDockerMockTest {
 
    public void testCreateImage() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       ImageApi api = api(DockerApi.class, server.url("/").toString()).getImageApi();
       try {
          api.createImage(CreateImageOptions.Builder.fromImage("base"));
          assertSent(server, "POST", "/images/create?fromImage=base");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetImage() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/image.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/image.json")).build());
       ImageApi api = api(DockerApi.class, server.url("/").toString(), new DockerParserModule()).getImageApi();
       try {
          String imageId = "cbba6639a342646deed70d7ea6162fa2a0acea9300f911f4e014555fe37d3456";
          assertEquals(api.inspectImage(imageId), new ImageParseTest().expected());
          assertSent(server, "GET", "/images/" + imageId + "/json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListImages() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/images.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/images.json")).build());
       ImageApi api = api(DockerApi.class, server.url("/").toString()).getImageApi();
       try {
          assertEquals(api.listImages(), new ImagesParseTest().expected());
          assertSent(server, "GET", "/images/json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testTagImage() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(201));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(201).build());
       ImageApi api = api(DockerApi.class, server.url("/").toString()).getImageApi();
       try {
          api.tagImage("633fcd11259e8d6bccfbb59a4086b95b0d0fb44edfc3912000ef1f70e8a7bfc6", "jclouds", "testTag", true);
          assertSent(server, "POST",
                "/images/633fcd11259e8d6bccfbb59a4086b95b0d0fb44edfc3912000ef1f70e8a7bfc6/tag?repo=jclouds&tag=testTag&force=true");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteImage() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ImageApi api = api(DockerApi.class, server.url("/").toString()).getImageApi();
       try {
          api.deleteImage("1");
          assertSent(server, "DELETE", "/images/1");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetHistory() throws Exception {
       MockWebServer server = mockWebServer(
-            new MockResponse().setBody(payloadFromResource("/history.json")),
-            new MockResponse().setBody(payloadFromResource("/history-apiver22.json")),
-            new MockResponse().setResponseCode(404));
+            new MockResponse.Builder().body(payloadFromResource("/history.json")).build(),
+            new MockResponse.Builder().body(payloadFromResource("/history-apiver22.json")).build(),
+            new MockResponse.Builder().code(404).build());
       ImageApi api = api(DockerApi.class, server.url("/").toString()).getImageApi();
       try {
          assertEquals(api.getHistory("ubuntu"), new HistoryParseTest().expected());
@@ -141,7 +141,7 @@ public class ImageApiMockTest extends BaseDockerMockTest {
          assertNotNull(historyList);
          assertTrue(historyList.isEmpty());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

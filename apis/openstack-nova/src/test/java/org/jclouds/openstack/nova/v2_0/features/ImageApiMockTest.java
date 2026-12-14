@@ -18,8 +18,8 @@ package org.jclouds.openstack.nova.v2_0.features;
 
 import com.google.common.collect.FluentIterable;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.nova.v2_0.NovaApi;
 import org.jclouds.openstack.nova.v2_0.domain.BlockDeviceMapping;
@@ -34,8 +34,8 @@ import static org.testng.Assert.assertNotNull;
 public class ImageApiMockTest extends BaseOpenStackMockTest<NovaApi> {
    public void testImageWithBlockDeviceMapping() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/image_list_with_block_device_mapping.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/image_list_with_block_device_mapping.json")).build()));
 
       try {
          NovaApi novaApi = api(server.url("/").toString(), "openstack-nova");
@@ -52,7 +52,7 @@ public class ImageApiMockTest extends BaseOpenStackMockTest<NovaApi> {
          assertEquals("snapshot", blockDeviceMapping.getSourceType());
          assertEquals(Integer.valueOf(2), blockDeviceMapping.getBootIndex());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

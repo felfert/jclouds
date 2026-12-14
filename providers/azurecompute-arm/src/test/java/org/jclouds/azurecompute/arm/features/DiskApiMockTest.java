@@ -45,7 +45,7 @@ public class DiskApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createDisk() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/creatediskresponse.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/creatediskresponse.json").newBuilder().code(200).build());
 
       final DiskApi diskApi = api.getDiskApi(resourcegroup);
 
@@ -63,7 +63,7 @@ public class DiskApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createDiskWithTags() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/creatediskwithtagsresponse.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/creatediskwithtagsresponse.json").newBuilder().code(200).build());
 
       final DiskApi diskApi = api.getDiskApi(resourcegroup);
 
@@ -82,7 +82,7 @@ public class DiskApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createDiskWithTagsAndSku() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/creatediskwithtagsandskuresponse.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/creatediskwithtagsandskuresponse.json").newBuilder().code(200).build());
 
       final DiskApi diskApi = api.getDiskApi(resourcegroup);
 
@@ -103,7 +103,7 @@ public class DiskApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void getDisk() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/getdisk.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/getdisk.json").newBuilder().code(200).build());
 
       final DiskApi diskApi = api.getDiskApi(resourcegroup);
 
@@ -131,7 +131,7 @@ public class DiskApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void listDisks() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/listdisks.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/listdisks.json").newBuilder().code(200).build());
 
       final DiskApi diskApi = api.getDiskApi(resourcegroup);
 

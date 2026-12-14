@@ -25,8 +25,8 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.neutron.v2.NeutronApi;
 import org.jclouds.openstack.neutron.v2.domain.Rule;
@@ -50,9 +50,9 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
 
    public void testCreateSecurityGroup() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/security_group_create_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/security_group_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -86,15 +86,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(sgr0.getId(), "38ce2d8e-e8f1-48bd-83c2-d33cb9f50c3d");
          assertEquals(sgr1.getId(), "565b9502-12de-4ffd-91e9-68885cff6ae1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateSecurityGroupRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/security_group_rule_create_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/security_group_rule_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -133,14 +133,14 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(rule.getSecurityGroupId(), "a7734e61-b545-452d-a3cd-0189cbd9747a");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPageSecurityGroup() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/security_group_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/security_group_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -164,14 +164,14 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(securityGroups.first().get().getId(), "85cc3048-abc3-43cc-89b3-377341426ac5");
          assertEquals(securityGroups.get(1).getId(), "85cc3048-abc3-43cc-89b3-377341426ac52");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPageSecurityGroupRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/security_group_rule_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/security_group_rule_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -195,15 +195,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(rules.first().get().getId(), "3c0e45ff-adaf-4124-b083-bf390e5482ff");
          assertEquals(rules.get(3).getId(), "f7d45c89-008e-4bab-88ad-d6811724c51c");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedSecurityGroups() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/security_group_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/security_group_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/security_group_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/security_group_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -230,15 +230,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(securityGroups.get(3).getId(), "85cc3048-abc3-43cc-89b3-377341426ac524");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedSecurityGroupRules() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/security_group_rule_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/security_group_rule_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/security_group_rule_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/security_group_rule_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -265,15 +265,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(rules.get(7).getId(), "f7d45c89-008e-4bab-88ad-d6811724c51c2");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetSecurityGroup() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/security_group_get_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/security_group_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -299,15 +299,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          Rule sgr = securityGroup.getRules().get(0);
          assertEquals(sgr.getId(), "3c0e45ff-adaf-4124-b083-bf390e5482ff");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetSecurityGroupRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/security_group_rule_get_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/security_group_rule_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -333,15 +333,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(rule.getSecurityGroupId(), "85cc3048-abc3-43cc-89b3-377341426ac5");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteSecurityGroup() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201)));
+            new MockResponse.Builder().code(201).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -361,15 +361,15 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteSecurityGroupRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201)));
+            new MockResponse.Builder().code(201).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -389,7 +389,7 @@ public class SecurityGroupApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

@@ -19,7 +19,7 @@ package org.jclouds.aws.ec2.compute;
 import static org.jclouds.aws.ec2.compute.AWSEC2TemplateOptions.Builder.blockUntilRunning;
 import static org.testng.Assert.assertEquals;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.internal.BaseAWSEC2ApiMockTest;
 import org.jclouds.aws.ec2.options.Tenancy;
@@ -61,7 +61,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueXml(DEFAULT_REGION, "/request_spot_instances-ebs.xml");
       enqueueXml(DEFAULT_REGION, "/request_spot_instances-ebs.xml");
       enqueueXml(DEFAULT_REGION, "/describe_images_ebs.xml");
-      enqueue(DEFAULT_REGION, new MockResponse()); // create tags
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build()); // create tags
 
       ComputeService computeService = computeService();
 
@@ -102,7 +102,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueXml(DEFAULT_REGION, "/request_spot_instances-ebs.xml");
       enqueueXml(DEFAULT_REGION, "/request_spot_instances-ebs.xml");
       enqueueXml(DEFAULT_REGION, "/describe_images_ebs.xml");
-      enqueue(DEFAULT_REGION, new MockResponse()); // create tags
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build()); // create tags
 
       ComputeService computeService = computeService();
 
@@ -140,7 +140,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueXml(DEFAULT_REGION, "/request_spot_instances-ebs.xml");
       enqueueXml(DEFAULT_REGION, "/request_spot_instances-ebs.xml");
       enqueueXml(DEFAULT_REGION, "/describe_images_ebs.xml");
-      enqueue(DEFAULT_REGION, new MockResponse()); // create tags
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build()); // create tags
 
       ComputeService computeService = computeService();
 
@@ -178,7 +178,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueXml(DEFAULT_REGION, "/new_instance.xml");
       enqueueXml(DEFAULT_REGION, "/describe_instances_running-1.xml");
       enqueueXml(DEFAULT_REGION, "/describe_images.xml");
-      enqueue(DEFAULT_REGION, new MockResponse()); // create tags
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build()); // create tags
 
       ComputeService computeService = computeService();
 
@@ -212,7 +212,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueXml(DEFAULT_REGION, "/new_instance.xml");
       enqueueXml(DEFAULT_REGION, "/describe_instances_running-1.xml");
       enqueueXml(DEFAULT_REGION, "/describe_images.xml");
-      enqueue(DEFAULT_REGION, new MockResponse()); // create tags
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build()); // create tags
 
       ComputeService computeService = computeService();
 
@@ -246,7 +246,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueXml(DEFAULT_REGION, "/new_instance.xml");
       enqueueXml(DEFAULT_REGION, "/describe_instances_running-1.xml");
       enqueueXml(DEFAULT_REGION, "/describe_images.xml");
-      enqueue(DEFAULT_REGION, new MockResponse()); // create tags
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build()); // create tags
 
       ComputeService computeService = computeService();
 
@@ -272,8 +272,8 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
       enqueueRegions(DEFAULT_REGION);
       enqueueXml(DEFAULT_REGION, "/describe_instances_running-1.xml");
       enqueueXml(DEFAULT_REGION, "/availabilityZones.xml");
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<DescribeImagesResponse><imagesSet></imagesSet></DescribeImagesResponse>"));
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<DescribeSpotInstanceRequestsResponse><spotInstanceRequestSet></spotInstanceRequestSet></DescribeSpotInstanceRequestsResponse>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<DescribeImagesResponse><imagesSet></imagesSet></DescribeImagesResponse>").build());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<DescribeSpotInstanceRequestsResponse><spotInstanceRequestSet></spotInstanceRequestSet></DescribeSpotInstanceRequestsResponse>").build());
 
       ComputeService computeService = computeService();
 
@@ -327,7 +327,7 @@ public class AWSEC2ComputeServiceApiMockTest extends BaseAWSEC2ApiMockTest {
 
       enqueueRegions(DEFAULT_REGION);
       enqueueXml(DEFAULT_REGION, "/describe_securitygroups_extension_single.xml");
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(400).setBody("<Response><Errors><Error><Code>" + errCode + "</Code><Message>resource sg-3c6ef654 has a dependent object</Message></Error></Errors><RequestID>e4f4c78f-4455-43dd-b5cb-9af0bc4bc804</RequestID></Response>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(400).body("<Response><Errors><Error><Code>" + errCode + "</Code><Message>resource sg-3c6ef654 has a dependent object</Message></Error></Errors><RequestID>e4f4c78f-4455-43dd-b5cb-9af0bc4bc804</RequestID></Response>").build());
       enqueueXml(DEFAULT_REGION, "/describe_placement_groups.xml");
       enqueueXml(DEFAULT_REGION, "/delete_placementgroup.xml");
       enqueueXml(DEFAULT_REGION, "/describe_placement_groups_empty.xml");

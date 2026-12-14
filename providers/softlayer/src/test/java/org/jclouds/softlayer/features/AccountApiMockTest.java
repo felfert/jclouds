@@ -19,8 +19,8 @@ package org.jclouds.softlayer.features;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.http.config.JavaUrlHttpCommandExecutorServiceModule;
 import org.jclouds.softlayer.SoftLayerApi;
@@ -38,46 +38,46 @@ import org.testng.annotations.Test;
 public class AccountApiMockTest extends BaseSoftLayerMockTest {
 
    public void testListVirtualGuests() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/account_list.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/account_list.json")).build());
       AccountApi api = getAccountApi(server);
       try {
          assertEquals(api.listVirtualGuests(), new VirtualGuestsParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Account/VirtualGuests?objectMask=powerState%3BoperatingSystem.passwords%3Bdatacenter%3BbillingItem%3BblockDevices.diskImage%3BtagReferences.tag.name");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEmptyListVirtualGuests() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       AccountApi api = getAccountApi(server);
       try {
          assertTrue(api.listVirtualGuests().isEmpty());
          assertSent(server, "GET", "/SoftLayer_Account/VirtualGuests?objectMask=powerState%3BoperatingSystem.passwords%3Bdatacenter%3BbillingItem%3BblockDevices.diskImage%3BtagReferences.tag.name");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetBlockDeviceTemplateGroups() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/account_get_block_devices_template_groups.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/account_get_block_devices_template_groups.json")).build());
       AccountApi api = api(SoftLayerApi.class, server.url("/").toString()).getAccountApi();
       try {
          assertEquals(api.getBlockDeviceTemplateGroups(), new VirtualGuestBlockDeviceTemplateGroupsParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Account/getBlockDeviceTemplateGroups?objectMask=children.blockDevices.diskImage.softwareReferences.softwareDescription");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEmptyBlockDeviceTemplateGroups() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       AccountApi api = getAccountApi(server);
       try {
          assertTrue(api.getBlockDeviceTemplateGroups().isEmpty());
          assertSent(server, "GET", "/SoftLayer_Account/getBlockDeviceTemplateGroups?objectMask=children.blockDevices.diskImage.softwareReferences.softwareDescription");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

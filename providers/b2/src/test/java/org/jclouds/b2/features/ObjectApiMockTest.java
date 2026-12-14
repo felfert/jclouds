@@ -28,9 +28,9 @@ import java.net.URI;
 import java.util.Date;
 import java.util.Map;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.blobstore.ContainerNotFoundException;
 import org.jclouds.blobstore.KeyNotFoundException;
@@ -64,8 +64,8 @@ public final class ObjectApiMockTest {
 
    public void testGetUploadUrl() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/get_upload_url_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/get_upload_url_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -78,14 +78,14 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_get_upload_url", "/get_upload_url_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetUploadUrlDeletedBucket() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setResponseCode(400).setBody(stringFromResource("/get_upload_url_deleted_bucket_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().code(400).body(stringFromResource("/get_upload_url_deleted_bucket_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -100,13 +100,13 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_get_upload_url", "/get_upload_url_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUploadFile() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/upload_file_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/upload_file_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -129,14 +129,14 @@ public final class ObjectApiMockTest {
          assertThat(server.getRequestCount()).isEqualTo(1);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_upload_file/4a48fe8875c6214145260818/c001_v0001007_t0042");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteFileVersion() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/delete_object_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/delete_object_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -148,14 +148,14 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_delete_file_version", "/delete_object_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteAlreadyDeletedFileVersion() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setResponseCode(400).setBody(stringFromResource("/delete_file_version_already_deleted_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().code(400).body(stringFromResource("/delete_file_version_already_deleted_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -170,14 +170,14 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_delete_file_version", "/delete_object_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetFileInfo() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/get_file_info_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/get_file_info_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -198,14 +198,14 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_get_file_info", "/get_file_info_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetFileInfoDeletedFileVersion() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setResponseCode(404).setBody(stringFromResource("/get_file_info_deleted_file_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().code(404).body(stringFromResource("/get_file_info_deleted_file_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -216,22 +216,22 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_get_file_info", "/get_file_info_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDownloadFileById() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
 
-      server.enqueue(new MockResponse()
+      server.enqueue(new MockResponse.Builder()
             .addHeader(HttpHeaders.CONTENT_TYPE, CONTENT_TYPE)
             .addHeader(B2Headers.FILE_ID, FILE_ID)
             .addHeader(B2Headers.FILE_NAME, FILE_NAME)
             .addHeader(B2Headers.CONTENT_SHA1, SHA1)
             .addHeader(B2Headers.UPLOAD_TIMESTAMP, String.valueOf(1500000000000L))
             .addHeader(B2Headers.FILE_INFO_PREFIX + FILE_INFO.entrySet().iterator().next().getKey(), FILE_INFO.entrySet().iterator().next().getValue())
-            .setBody(PAYLOAD));
+            .body(PAYLOAD).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -250,28 +250,28 @@ public final class ObjectApiMockTest {
 
          RecordedRequest request = server.takeRequest();
          assertThat(request.getMethod()).isEqualTo("GET");
-         assertThat(request.getPath()).isEqualTo("/b2api/v2/b2_authorize_account");
+         assertThat(request.getTarget()).isEqualTo("/b2api/v2/b2_authorize_account");
 
          request = server.takeRequest();
          assertThat(request.getMethod()).isEqualTo("GET");
-         assertThat(request.getPath()).isEqualTo("/b2api/v2/b2_download_file_by_id?fileId=4_h4a48fe8875c6214145260818_f000000000000472a_d20140104_m032022_c001_v0000123_t0104");
+         assertThat(request.getTarget()).isEqualTo("/b2api/v2/b2_download_file_by_id?fileId=4_h4a48fe8875c6214145260818_f000000000000472a_d20140104_m032022_c001_v0000123_t0104");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDownloadFileByIdOptions() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
 
-      server.enqueue(new MockResponse()
+      server.enqueue(new MockResponse.Builder()
             .addHeader(HttpHeaders.CONTENT_TYPE, CONTENT_TYPE)
             .addHeader(B2Headers.FILE_ID, FILE_ID)
             .addHeader(B2Headers.FILE_NAME, FILE_NAME)
             .addHeader(B2Headers.CONTENT_SHA1, SHA1)
             .addHeader(B2Headers.UPLOAD_TIMESTAMP, String.valueOf(1500000000000L))
             .addHeader(B2Headers.FILE_INFO_PREFIX + FILE_INFO.entrySet().iterator().next().getKey(), FILE_INFO.entrySet().iterator().next().getValue())
-            .setBody(PAYLOAD));
+            .body(PAYLOAD).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -282,29 +282,29 @@ public final class ObjectApiMockTest {
 
          RecordedRequest request = server.takeRequest();
          assertThat(request.getMethod()).isEqualTo("GET");
-         assertThat(request.getPath()).isEqualTo("/b2api/v2/b2_authorize_account");
+         assertThat(request.getTarget()).isEqualTo("/b2api/v2/b2_authorize_account");
 
          request = server.takeRequest();
          assertThat(request.getMethod()).isEqualTo("GET");
-         assertThat(request.getPath()).isEqualTo("/b2api/v2/b2_download_file_by_id?fileId=4_h4a48fe8875c6214145260818_f000000000000472a_d20140104_m032022_c001_v0000123_t0104");
+         assertThat(request.getTarget()).isEqualTo("/b2api/v2/b2_download_file_by_id?fileId=4_h4a48fe8875c6214145260818_f000000000000472a_d20140104_m032022_c001_v0000123_t0104");
          assertThat(request.getHeaders().values("Range")).contains("bytes=42-69");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDownloadFileByName() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
 
-      server.enqueue(new MockResponse()
+      server.enqueue(new MockResponse.Builder()
             .addHeader(HttpHeaders.CONTENT_TYPE, CONTENT_TYPE)
             .addHeader(B2Headers.FILE_ID, FILE_ID)
             .addHeader(B2Headers.FILE_NAME, FILE_NAME)
             .addHeader(B2Headers.CONTENT_SHA1, SHA1)
             .addHeader(B2Headers.UPLOAD_TIMESTAMP, String.valueOf(1500000000000L))
             .addHeader(B2Headers.FILE_INFO_PREFIX + FILE_INFO.entrySet().iterator().next().getKey(), FILE_INFO.entrySet().iterator().next().getValue())
-            .setBody(PAYLOAD));
+            .body(PAYLOAD).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -323,20 +323,20 @@ public final class ObjectApiMockTest {
 
          RecordedRequest request = server.takeRequest();
          assertThat(request.getMethod()).isEqualTo("GET");
-         assertThat(request.getPath()).isEqualTo("/b2api/v2/b2_authorize_account");
+         assertThat(request.getTarget()).isEqualTo("/b2api/v2/b2_authorize_account");
 
          request = server.takeRequest();
          assertThat(request.getMethod()).isEqualTo("GET");
-         assertThat(request.getPath()).isEqualTo("/file/BUCKET_NAME/typing_test.txt");
+         assertThat(request.getTarget()).isEqualTo("/file/BUCKET_NAME/typing_test.txt");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListFileNames() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/list_file_names_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/list_file_names_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -365,14 +365,14 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_list_file_names", "/list_file_names_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListFileVersions() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/list_file_versions_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/list_file_versions_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -409,14 +409,14 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_list_file_versions", "/list_file_versions_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testHideFile() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/hide_file_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/hide_file_response.json")).build());
 
       try {
          ObjectApi api = api(server.url("/").toString(), "b2").getObjectApi();
@@ -432,7 +432,7 @@ public final class ObjectApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_hide_file", "/hide_file_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

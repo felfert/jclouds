@@ -29,10 +29,9 @@ import java.net.URL;
 import java.util.Properties;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
-import okhttp3.mockwebserver.SocketPolicy;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -65,7 +64,7 @@ public class S3ClientMockTest {
 
    public void testZeroLengthPutHasContentLengthHeader() throws IOException, InterruptedException {
       MockWebServer server = new MockWebServer();
-      server.enqueue(new MockResponse().addHeader(ETAG, "ABCDEF"));
+      server.enqueue(new MockResponse.Builder().addHeader(ETAG, "ABCDEF").build());
       server.start();
 
       S3Client client = getS3Client(server.url("/").url());
@@ -78,13 +77,13 @@ public class S3ClientMockTest {
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getRequestLine(), "PUT /bucket/object HTTP/1.1");
       assertEquals(request.getHeaders().values(CONTENT_LENGTH), ImmutableList.of("0"));
-      assertThat(request.getHeader(EXPECT)).isNull();
-      server.shutdown();
+      assertThat(request.getHeaders().get(EXPECT)).isNull();
+      server.close();
    }
 
    public void testDirectorySeparator() throws IOException, InterruptedException {
       MockWebServer server = new MockWebServer();
-      server.enqueue(new MockResponse().setBody("").addHeader(ETAG, "ABCDEF").setSocketPolicy(SocketPolicy.EXPECT_CONTINUE));
+      server.enqueue(new MockResponse.Builder().body("").addHeader(ETAG, "ABCDEF").add100Continue().build());
       server.start();
 
       S3Client client = getS3Client(server.url("/").url());
@@ -98,20 +97,20 @@ public class S3ClientMockTest {
       assertEquals(request.getRequestLine(), "PUT /bucket/someDir/fileName HTTP/1.1");
       assertEquals(request.getHeaders().values(EXPECT), ImmutableList.of("100-continue"));
 
-      server.shutdown();
+      server.close();
    }
 
    public void testSourceEncodedOnCopy() throws IOException, InterruptedException {
       MockWebServer server = new MockWebServer();
-      server.enqueue(new MockResponse().setBody("<CopyObjectResult>\n" +
+      server.enqueue(new MockResponse.Builder().body("<CopyObjectResult>\n" +
               "   <LastModified>2009-10-28T22:32:00</LastModified>\n" +
               "   <ETag>\"9b2cf535f27731c974343645a3985328\"</ETag>\n" +
-              " </CopyObjectResult>"));
+              " </CopyObjectResult>").build());
       server.start();
       S3Client client = getS3Client(server.url("/").url());
       client.copyObject("sourceBucket", "apples#?:$&'\"<>čॐ", "destinationBucket", "destinationObject", CopyObjectOptions.NONE);
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getHeaders().values("x-amz-copy-source"), ImmutableList.of("/sourceBucket/apples%23%3F%3A%24%26%27%22%3C%3E%C4%8D%E0%A5%90"));
-      server.shutdown();
+      server.close();
    }
 }

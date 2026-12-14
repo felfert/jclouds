@@ -25,8 +25,8 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.neutron.v2.NeutronApi;
 import org.jclouds.openstack.neutron.v2.domain.CreateFirewall;
@@ -57,10 +57,10 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
 
    public void testCreateFirewall() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_create_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/firewall_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -93,15 +93,15 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertTrue(firewall.isAdminStateUp());
          assertEquals(firewall.getFirewallPolicyId(), "c69933c1-b472-44f9-8226-30dc4ffd454c");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPageFirewall() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/firewall_list_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/firewall_list_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -125,15 +125,15 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(Iterables.getFirst(firewalls, null).getId(), "5eb708e7-3856-449a-99ac-fec27cd745f9");
          assertEquals(firewalls.get(0).getId(), "5eb708e7-3856-449a-99ac-fec27cd745f9");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedFirewall() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/floatingip_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/floatingip_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/floatingip_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/floatingip_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -158,16 +158,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(floatingIPs.get(0).getId(), "2f245a7b-796b-4f26-9cf9-9e82d248fda7");
          assertEquals(floatingIPs.get(3).getId(), "61cea855-49cb-4846-997d-801b70c71bdd2");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetFirewall() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_get_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/firewall_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -195,16 +195,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(firewall.getFirewallPolicyId(), "c69933c1-b472-44f9-8226-30dc4ffd454c");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateFirewall() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_update_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/firewall_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -231,16 +231,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertFalse(firewall.isAdminStateUp());
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteFirewall() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201)));
+            new MockResponse.Builder().code(201).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -261,16 +261,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateFirewallPolicy() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_policy_create_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_policy_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -302,16 +302,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(firewallPolicy.getFirewallRules(), ImmutableList.of());
          assertEquals(firewallPolicy.isAudited(), false);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetFirewallPolicy() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_policy_get_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_policy_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -339,16 +339,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(firewallPolicy.isShared(), true);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateFirewallPolicy() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_policy_get_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_policy_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -380,16 +380,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(firewallPolicy.isShared(), true);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testInsertFirewallRuleIntoFirewallPolicy() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_policy_insert_rule_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_policy_insert_rule_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -411,16 +411,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(updatedFirewallPolicy);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateFirewallRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_rule_create_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_rule_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -458,16 +458,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(firewallRule.isShared(), false);
          assertEquals(firewallRule.isEnabled(), true);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetFirewallRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_rule_get_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_rule_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -497,16 +497,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(firewallRule.isShared(), false);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateFirewallRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201).setBody(stringFromResource("/firewall_rule_update_response.json"))));
+              new MockResponse.Builder().code(201).body(stringFromResource("/firewall_rule_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -531,16 +531,16 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(firewallRule);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteFirewallRule() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list.json")).build()));
       server.enqueue(addCommonHeaders(
-              new MockResponse().setResponseCode(201)));
+              new MockResponse.Builder().code(201).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -561,7 +561,7 @@ public class FWaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

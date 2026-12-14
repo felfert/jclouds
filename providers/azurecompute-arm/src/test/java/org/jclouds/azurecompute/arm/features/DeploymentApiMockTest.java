@@ -16,7 +16,7 @@
  */
 package org.jclouds.azurecompute.arm.features;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.domain.Deployment;
 import org.jclouds.azurecompute.arm.domain.Deployment.ProvisioningState;
@@ -90,7 +90,7 @@ public class DeploymentApiMockTest extends BaseAzureComputeApiMockTest {
    public void testGetDeploymentEmpty() throws Exception {
       final DeploymentApi deploymentApi = api.getDeploymentApi(resourceGroup);
 
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       Deployment deployment = deploymentApi.get(deploymentName);
       assertNull(deployment);
@@ -117,7 +117,7 @@ public class DeploymentApiMockTest extends BaseAzureComputeApiMockTest {
    public void testListDeploymentEmpty() throws Exception {
       final DeploymentApi deploymentApi = api.getDeploymentApi(resourceGroup);
 
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       List<Deployment> deployments = deploymentApi.list();
       assertTrue(deployments.size() == 0);

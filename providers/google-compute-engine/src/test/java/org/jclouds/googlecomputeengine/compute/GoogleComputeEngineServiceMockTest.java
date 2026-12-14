@@ -25,7 +25,7 @@ import static org.testng.Assert.assertTrue;
 import java.io.IOException;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.compute.ComputeService;
 import org.jclouds.compute.domain.ComputeMetadata;
@@ -183,9 +183,9 @@ public class GoogleComputeEngineServiceMockTest extends BaseGoogleComputeEngineA
       server.enqueue(jsonResponse("/image_list_debian.json")); // per IMAGE_PROJECTS = "debian-cloud"
       server.enqueue(singleRegionSingleZoneResponse());
       server.enqueue(jsonResponse("/aggregated_machinetype_list.json"));
-      server.enqueue(new MockResponse().setResponseCode(404)); // Get Subnet
+      server.enqueue(new MockResponse.Builder().code(404).build()); // Get Subnet
       server.enqueue(jsonResponse("/network_get_default.json"));
-      server.enqueue(new MockResponse().setResponseCode(404)); // Get Firewall
+      server.enqueue(new MockResponse.Builder().code(404).build()); // Get Firewall
       server.enqueue(jsonResponse("/operation.json")); // Create Firewall
       server.enqueue(jsonResponse("/zone_operation.json"));
       server.enqueue(aggregatedListWithInstanceNetworkAndStatus("test-0", "test-network", RUNNING));
@@ -233,9 +233,9 @@ public class GoogleComputeEngineServiceMockTest extends BaseGoogleComputeEngineA
       server.enqueue(jsonResponse("/image_list_debian.json")); // per IMAGE_PROJECTS = "debian-cloud"
       server.enqueue(singleRegionSingleZoneResponse());
       server.enqueue(jsonResponse("/aggregated_machinetype_list.json"));
-      server.enqueue(new MockResponse().setResponseCode(404)); // Get Subnet
+      server.enqueue(new MockResponse.Builder().code(404).build()); // Get Subnet
       server.enqueue(jsonResponse("/network_get_default.json"));
-      server.enqueue(new MockResponse().setResponseCode(404)); // Get Firewall
+      server.enqueue(new MockResponse.Builder().code(404).build()); // Get Firewall
       server.enqueue(jsonResponse("/operation.json")); // Create Firewall
       server.enqueue(jsonResponse("/zone_operation.json"));
       server.enqueue(aggregatedListWithInstanceNetworkAndStatus("test-0", "test-network", RUNNING));
@@ -289,7 +289,7 @@ public class GoogleComputeEngineServiceMockTest extends BaseGoogleComputeEngineA
       server.enqueue(jsonResponse("/aggregated_machinetype_list.json"));
       server.enqueue(jsonResponse("/subnetwork_get.json"));
       server.enqueue(jsonResponse("/network_get.json"));
-      server.enqueue(new MockResponse().setResponseCode(404)); // Get Firewall
+      server.enqueue(new MockResponse.Builder().code(404).build()); // Get Firewall
       server.enqueue(jsonResponse("/operation.json")); // Create Firewall
       server.enqueue(jsonResponse("/zone_operation.json"));
       server.enqueue(aggregatedListWithInstanceNetworkAndStatus("test-0", "test-network", RUNNING));
@@ -343,7 +343,7 @@ public class GoogleComputeEngineServiceMockTest extends BaseGoogleComputeEngineA
       server.enqueue(jsonResponse("/aggregated_machinetype_list.json"));
       server.enqueue(jsonResponse("/subnetwork_get.json"));
       server.enqueue(jsonResponse("/network_get.json"));
-      server.enqueue(new MockResponse().setResponseCode(404)); // Get Firewall
+      server.enqueue(new MockResponse.Builder().code(404).build()); // Get Firewall
       server.enqueue(jsonResponse("/operation.json")); // Create Firewall
       server.enqueue(jsonResponse("/zone_operation.json"));
       server.enqueue(aggregatedListWithInstanceNetworkAndStatus("test-0", "test-network", RUNNING));
@@ -390,26 +390,26 @@ public class GoogleComputeEngineServiceMockTest extends BaseGoogleComputeEngineA
    }
 
    private MockResponse instanceWithNetworkAndStatus(String instanceName, String networkName, Instance.Status status) {
-      return new MockResponse().setBody(
+      return new MockResponse.Builder().body(
             stringFromResource("/instance_get.json").replace("test-0", instanceName).replace("default", networkName)
-                  .replace("RUNNING", status.toString()));
+                  .replace("RUNNING", status.toString())).build();
    }
 
    private MockResponse instanceWithNetworkAndStatusAndSsd(String instanceName, String networkName, Instance.Status status) {
-      return new MockResponse().setBody(
+      return new MockResponse.Builder().body(
             stringFromResource("/instance_get.json").replace("test-0", instanceName).replace("default", networkName)
-                  .replace("RUNNING", status.toString()).replace("pd-standard", "pd-ssd"));
+                  .replace("RUNNING", status.toString()).replace("pd-standard", "pd-ssd")).build();
    }
 
    private MockResponse aggregatedListWithInstanceNetworkAndStatus(String instanceName, String networkName,
          Instance.Status status) {
-      return new MockResponse().setBody(
+      return new MockResponse.Builder().body(
             stringFromResource("/aggregated_instance_list.json").replace("test-0", instanceName)
-                  .replace("default", networkName).replace("RUNNING", status.toString()));
+                  .replace("default", networkName).replace("RUNNING", status.toString())).build();
    }
    
    private MockResponse aggregatedListInstanceEmpty() {
-      return new MockResponse().setBody(stringFromResource("/aggregated_instance_list_empty.json"));
+      return new MockResponse.Builder().body(stringFromResource("/aggregated_instance_list_empty.json")).build();
    }
 }
 

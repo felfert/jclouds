@@ -24,8 +24,8 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.Firewall;
@@ -42,7 +42,7 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetAllFirewalls() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewalls.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewalls.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
 
@@ -55,14 +55,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(firewalls.size(), 2);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewall.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewall.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
 
@@ -82,14 +82,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(firewall.rules().get(0).id(), firewallruleid);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExistingFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -102,14 +102,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertNull(firewall);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testAddFirewallRuleToNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewall-addtonic.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewall-addtonic.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -145,14 +145,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(response);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testRemoveFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewall-remove.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewall-remove.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -168,14 +168,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testRemoveNonExitingFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -188,14 +188,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testActivateFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewall-activate.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewall-activate.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -211,14 +211,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testActivateNonExitingFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -231,14 +231,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeactivateFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewall-deactivate.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewall-deactivate.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -254,14 +254,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeactivateNonExitingFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -274,14 +274,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/firewall/firewall-delete.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/firewall/firewall-delete.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -297,14 +297,14 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteNonExitingFirewall() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       FirewallApi api = pbApi.firewallApi();
@@ -317,7 +317,7 @@ public class FirewallApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

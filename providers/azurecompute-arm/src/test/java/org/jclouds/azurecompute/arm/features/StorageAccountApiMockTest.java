@@ -19,7 +19,7 @@ package org.jclouds.azurecompute.arm.features;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.domain.StorageService;
 import org.jclouds.azurecompute.arm.domain.Availability;
@@ -131,7 +131,7 @@ public class StorageAccountApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testNullGet() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final StorageAccountApi storageAPI = api.getStorageAccountApi(resourceGroup);
 
@@ -155,7 +155,7 @@ public class StorageAccountApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testNullGetKeys() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final StorageAccountApi storageAPI = api.getStorageAccountApi(resourceGroup);
 
@@ -212,7 +212,7 @@ public class StorageAccountApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testDelete() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(200));
+      server.enqueue(new MockResponse.Builder().code(200).build());
 
       final StorageAccountApi storageAPI = api.getStorageAccountApi(resourceGroup);
 
@@ -225,7 +225,7 @@ public class StorageAccountApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void testDelete204() throws Exception {
 
-      server.enqueue(new MockResponse().setResponseCode(204));
+      server.enqueue(new MockResponse.Builder().code(204).build());
 
       final StorageAccountApi storageAPI = api.getStorageAccountApi(resourceGroup);
 

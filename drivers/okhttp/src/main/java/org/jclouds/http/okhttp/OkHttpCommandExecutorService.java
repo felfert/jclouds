@@ -33,6 +33,7 @@ import jakarta.inject.Named;
 import javax.net.ssl.SSLSocketFactory;
 
 import okhttp3.Authenticator;
+import okhttp3.ConnectionSpec;
 import okhttp3.Credentials;
 import okhttp3.internal.http.HttpMethod;
 import okhttp3.Headers;
@@ -203,7 +204,19 @@ public final class OkHttpCommandExecutorService extends BaseHttpCommandExecutorS
 			okHttpClientBuilder.socketFactory(new DelegatingSocketFactory(SSLSocketFactory.getDefault()));
 		}
 	  OkHttpClient requestScopedClient = okHttpClientBuilder.build();
-	  
+
+      // OkHttp 5 no longer refuses HTTPS URLs on a CLEARTEXT-only client up front;
+      // it would send the request unencrypted to the TLS port. Refuse it here.
+      if (nativeRequest.url().isHttps()) {
+         boolean tlsAllowed = false;
+         for (ConnectionSpec spec : requestScopedClient.connectionSpecs()) {
+            tlsAllowed |= spec.isTls();
+         }
+         if (!tlsAllowed) {
+            throw new IllegalStateException("CLEARTEXT-only client cannot connect to " + nativeRequest.url());
+         }
+      }
+
       Response response = requestScopedClient.newCall(nativeRequest).execute();
 
       HttpResponse.Builder<?> builder = HttpResponse.builder();

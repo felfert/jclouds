@@ -16,9 +16,9 @@
  */
 package org.jclouds.azurecompute.arm.features;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.assertEquals;
 
 import java.util.List;
@@ -31,7 +31,7 @@ import org.jclouds.azurecompute.arm.options.AlertRequestOptions;
 import org.testng.annotations.Test;
 
 import static com.google.common.collect.Iterables.isEmpty;
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 @Test(groups = "unit", testName = "AlertApiMockTest", singleThreaded = true)
 public class AlertApiMockTest extends BaseAzureComputeApiMockTest {
@@ -47,7 +47,7 @@ public class AlertApiMockTest extends BaseAzureComputeApiMockTest {
 	}
 
 	public void testGetByIdEmpty() throws Exception {
-		server.enqueue(new MockResponse().setResponseCode(404));
+		server.enqueue(new MockResponse.Builder().code(404).build());
 		final AlertApi alertApi = api.getAlertApi("resourceGroups/myResourceGroup");
 		Alert alert = alertApi.get("60c4d62b-xxxx-46d8-0000-b6dd8c4a769e");
 		assertNull(alert);
@@ -66,7 +66,7 @@ public class AlertApiMockTest extends BaseAzureComputeApiMockTest {
 	}
 
 	public void testGetHistoryEmpty() throws Exception {
-		server.enqueue(new MockResponse().setResponseCode(404));
+		server.enqueue(new MockResponse.Builder().code(404).build());
 		final AlertApi alertApi = api.getAlertApi("resourceGroups/myResourceGroup");
 		AlertModification history = alertApi.getHistory("d9db1f27-ce08-4c6d-8ab6-c0a8fbd8bf64");
 		assertNull(history);
@@ -86,7 +86,7 @@ public class AlertApiMockTest extends BaseAzureComputeApiMockTest {
 	}
 
 	public void testGetSummaryEmpty() throws Exception {
-		server.enqueue(new MockResponse().setResponseCode(404));
+		server.enqueue(new MockResponse.Builder().code(404).build());
 		final AlertApi alertApi = api.getAlertApi("resourceGroups/myResourceGroup");
 		AlertRequestOptions groupByOption = AlertRequestOptions.Builder.groupBy("severity");
 		AlertSummary summary = alertApi.getSummary(groupByOption);
@@ -105,7 +105,7 @@ public class AlertApiMockTest extends BaseAzureComputeApiMockTest {
 	}
 
 	public void testGetAllEmpty() throws Exception {
-		server.enqueue(new MockResponse().setResponseCode(404));
+		server.enqueue(new MockResponse.Builder().code(404).build());
 		final AlertApi alertApi = api.getAlertApi("resourceGroups/myResourceGroup");
 		List<Alert> list = alertApi.list();
 		assertTrue(isEmpty(list));

@@ -18,8 +18,8 @@ package org.jclouds.profitbricks.features;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.AvailabilityZone;
@@ -43,7 +43,7 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetAllServers() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/servers.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/servers.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -55,14 +55,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(servers.size() == 2);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllServersReturning404() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -73,14 +73,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(servers.isEmpty());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -95,14 +95,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(svr.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExistingServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -115,14 +115,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
 
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testStartServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server-start.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server-start.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -136,14 +136,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "123456");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testStartNonExistingServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(500).setBody(payloadFromResource("/fault-404.xml")));
+      server.enqueue(new MockResponse.Builder().code(500).body(payloadFromResource("/fault-404.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -157,14 +157,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          // expected exception
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testStopServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server-stop.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server-stop.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -178,14 +178,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "123456");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testResetServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server-reset.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server-reset.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -199,14 +199,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "123456");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testCreateServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server-create.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server-create.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -259,14 +259,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(serverId, "qwertyui-qwer-qwer-qwer-qwertyyuiiop");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testUpdateServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server-update.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server-update.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -314,14 +314,14 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "102458");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/server/server-delete.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/server/server-delete.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -335,7 +335,7 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
 
    }
@@ -343,7 +343,7 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testDeleteNonExistingServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ServerApi api = pbApi.serverApi();
@@ -355,7 +355,7 @@ public class ServerApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

@@ -19,9 +19,9 @@ package org.jclouds.openstack.keystone.v2_0.extensions;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.openstack.keystone.v2_0.KeystoneApi;
 import org.jclouds.openstack.keystone.v2_0.domain.Tenant;
@@ -39,10 +39,10 @@ public class TenantAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
 
    public void createTenant() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(
-            stringFromResource("/tenant_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(
+            stringFromResource("/tenant_create_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -59,19 +59,19 @@ public class TenantAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          assertExtensions(server);
          RecordedRequest createTenantRequest = server.takeRequest();
          assertEquals(createTenantRequest.getRequestLine(), "POST /tenants HTTP/1.1");
-         assertEquals(createTenantRequest.getBody().readUtf8(),
+         assertEquals(createTenantRequest.getBody().utf8(),
                "{\"tenant\":{\"name\":\"jclouds-tenant\",\"description\":\"jclouds-description\",\"enabled\":true}}");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void updateTenant() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/tenant_update_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/tenant_update_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -89,18 +89,18 @@ public class TenantAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          RecordedRequest updateTenantRequest = server.takeRequest();
          assertEquals(updateTenantRequest.getRequestLine(), "PUT /tenants/t1000 HTTP/1.1");
          assertEquals(
-               updateTenantRequest.getBody().readUtf8(),
+               updateTenantRequest.getBody().utf8(),
                "{\"tenant\":{\"name\":\"jclouds-tenant-modified\",\"description\":\"jclouds-description-modified\",\"enabled\":false}}");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void deleteTenant() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -113,15 +113,15 @@ public class TenantAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          RecordedRequest updateTenantRequest = server.takeRequest();
          assertEquals(updateTenantRequest.getRequestLine(), "DELETE /tenants/t1000 HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void addRoleOnTenant() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -135,15 +135,15 @@ public class TenantAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          assertEquals(updateTenantRequest.getRequestLine(),
                "PUT /tenants/u1000/users/t1000/roles/OS-KSADM/r1000 HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void deleteRoleOnTenant() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -157,7 +157,7 @@ public class TenantAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          assertEquals(updateTenantRequest.getRequestLine(),
                "DELETE /tenants/t1000/users/u1000/roles/OS-KSADM/r1000 HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

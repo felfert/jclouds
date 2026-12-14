@@ -23,8 +23,8 @@ import static org.jclouds.b2.features.B2TestUtils.assertRequest;
 import static org.jclouds.b2.features.B2TestUtils.createMockWebServer;
 import static org.jclouds.b2.features.B2TestUtils.stringFromResource;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.b2.domain.Bucket;
 import org.jclouds.b2.domain.BucketList;
@@ -36,8 +36,8 @@ import org.testng.annotations.Test;
 public final class BucketApiMockTest {
    public void testCreateBucket() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/bucket.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/bucket.json")).build());
 
       try {
          BucketApi api = api(server.url("/").toString(), "b2").getBucketApi();
@@ -50,14 +50,14 @@ public final class BucketApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_create_bucket", "/create_bucket_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteBucket() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/bucket.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/bucket.json")).build());
 
       try {
          BucketApi api = api(server.url("/").toString(), "b2").getBucketApi();
@@ -70,14 +70,14 @@ public final class BucketApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_delete_bucket", "/delete_bucket_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteAlreadyDeletedBucket() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setResponseCode(400).setBody(stringFromResource("/delete_bucket_already_deleted_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().code(400).body(stringFromResource("/delete_bucket_already_deleted_response.json")).build());
 
       try {
          BucketApi api = api(server.url("/").toString(), "b2").getBucketApi();
@@ -88,14 +88,14 @@ public final class BucketApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_delete_bucket", "/delete_bucket_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateBucket() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/bucket.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/bucket.json")).build());
 
       try {
          BucketApi api = api(server.url("/").toString(), "b2").getBucketApi();
@@ -108,14 +108,14 @@ public final class BucketApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_update_bucket", "/update_bucket_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListBuckets() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/list_buckets_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/list_buckets_response.json")).build());
 
       try {
          BucketApi api = api(server.url("/").toString(), "b2").getBucketApi();
@@ -136,7 +136,7 @@ public final class BucketApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_list_buckets", "/list_buckets_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

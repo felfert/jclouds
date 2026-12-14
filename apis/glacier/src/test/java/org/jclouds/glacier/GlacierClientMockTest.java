@@ -64,9 +64,9 @@ import com.google.common.net.HttpHeaders;
 import com.google.common.net.MediaType;
 import com.google.gson.Gson;
 import com.google.inject.Module;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 /**
  * Mock test for Glacier.
@@ -110,9 +110,9 @@ public class GlacierClientMockTest {
             .modules(modules).overrides(overrides).buildApi(GlacierClient.class);
    }
 
-   private static MockResponse buildBaseResponse(int responseCode) {
-      MockResponse mr = new MockResponse();
-      mr.setResponseCode(responseCode);
+   private static MockResponse.Builder buildBaseResponse(int responseCode) {
+      MockResponse.Builder mr = new MockResponse.Builder();
+      mr.code(responseCode);
       mr.addHeader(GlacierHeaders.REQUEST_ID, REQUEST_ID);
       mr.addHeader(HttpHeaders.DATE, DATE);
       return mr;
@@ -132,11 +132,11 @@ public class GlacierClientMockTest {
    @AfterMethod
    private void shutdownServer() {
       try {
-         server.shutdown();
-      } catch (IOException e) {
-         // MockWebServer 2.1.0 introduces an active wait for its executor
-         // termination. That active wait is a hardcoded value and throws an IOE
-         // if the executor has not terminated in that timeout. It is safe to
+         server.close();
+      } catch (AssertionError e) {
+         // MockWebServer waits for its executor termination with a hardcoded
+         // timeout and throws an AssertionError if the executor has not
+         // terminated in that timeout. It is safe to
          // ignore this exception as the functionality has been properly
          // verified.
       }
@@ -144,9 +144,9 @@ public class GlacierClientMockTest {
 
    @Test
    public void testCreateVault() throws InterruptedException {
-      MockResponse mr = buildBaseResponse(201);
+      MockResponse.Builder mr = buildBaseResponse(201);
       mr.addHeader(HttpHeaders.LOCATION, VAULT_LOCATION);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       assertThat(client.createVault(VAULT_NAME)).isEqualTo(URI.create(server.url("/") + VAULT_LOCATION.substring(1)));
 
@@ -155,7 +155,7 @@ public class GlacierClientMockTest {
 
    @Test
    public void testDeleteVault() throws InterruptedException {
-      server.enqueue(buildBaseResponse(204));
+      server.enqueue(buildBaseResponse(204).build());
 
       assertThat(client.deleteVault(VAULT_NAME)).isTrue();
 
@@ -164,11 +164,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testDescribeVault() throws InterruptedException, IOException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/describeVaultResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/describeVaultResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       VaultMetadata vault = client.describeVault(VAULT_NAME);
       assertThat(vault.getVaultName()).isEqualTo(VAULT_NAME);
@@ -181,11 +181,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testListVaults() throws InterruptedException, IOException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listVaultsResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listVaultsResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       assertThat(client.listVaults()).extracting("vaultName").containsExactly(VAULT_NAME1, VAULT_NAME2, VAULT_NAME3);
 
@@ -194,22 +194,22 @@ public class GlacierClientMockTest {
 
    @Test
    public void testListVaultsWithEmptyList() throws InterruptedException, IOException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listVaultsWithEmptyListResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listVaultsWithEmptyListResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       assertThat(client.listVaults()).isEmpty();
    }
 
    @Test
    public void testListVaultsWithQueryParams() throws InterruptedException, IOException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listVaultsWithQueryParamsResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listVaultsWithQueryParamsResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       PaginatedVaultCollection vaults = client.listVaults(PaginationOptions.Builder.limit(2).marker(VAULT_ARN1));
       assertThat(vaults).extracting("vaultName").containsExactly(VAULT_NAME1, VAULT_NAME2);
@@ -221,25 +221,25 @@ public class GlacierClientMockTest {
 
    @Test
    public void testUploadArchive() throws InterruptedException {
-      MockResponse mr = buildBaseResponse(201);
+      MockResponse.Builder mr = buildBaseResponse(201);
       mr.addHeader(GlacierHeaders.TREE_HASH, TREEHASH);
       mr.addHeader(HttpHeaders.LOCATION, ARCHIVE_LOCATION);
       mr.addHeader(GlacierHeaders.ARCHIVE_ID, ARCHIVE_ID);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       assertThat(client.uploadArchive(VAULT_NAME, buildPayload(10), DESCRIPTION)).isEqualTo(ARCHIVE_ID);
 
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getRequestLine(), "POST /-/vaults/" + VAULT_NAME + "/archives " + HTTP);
-      assertEquals(request.getHeader(GlacierHeaders.ARCHIVE_DESCRIPTION), DESCRIPTION);
-      assertNotNull(request.getHeader(GlacierHeaders.TREE_HASH));
-      assertNotNull(request.getHeader(GlacierHeaders.LINEAR_HASH));
+      assertEquals(request.getHeaders().get(GlacierHeaders.ARCHIVE_DESCRIPTION), DESCRIPTION);
+      assertNotNull(request.getHeaders().get(GlacierHeaders.TREE_HASH));
+      assertNotNull(request.getHeaders().get(GlacierHeaders.LINEAR_HASH));
    }
 
    @Test
    public void testDeleteArchive() throws InterruptedException {
-      MockResponse mr = buildBaseResponse(204);
-      server.enqueue(mr);
+      MockResponse.Builder mr = buildBaseResponse(204);
+      server.enqueue(mr.build());
 
       assertThat(client.deleteArchive(VAULT_NAME, ARCHIVE_ID)).isTrue();
 
@@ -248,24 +248,24 @@ public class GlacierClientMockTest {
 
    @Test
    public void testInitiateMultipartUpload() throws InterruptedException {
-      MockResponse mr = buildBaseResponse(201);
+      MockResponse.Builder mr = buildBaseResponse(201);
       mr.addHeader(HttpHeaders.LOCATION, MULTIPART_UPLOAD_LOCATION);
       mr.addHeader(GlacierHeaders.MULTIPART_UPLOAD_ID, MULTIPART_UPLOAD_ID);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       assertThat(client.initiateMultipartUpload(VAULT_NAME, 4, DESCRIPTION)).isEqualTo(MULTIPART_UPLOAD_ID);
 
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getRequestLine(), "POST /-/vaults/" + VAULT_NAME + "/multipart-uploads " + HTTP);
-      assertEquals(request.getHeader(GlacierHeaders.PART_SIZE), "4194304");
-      assertEquals(request.getHeader(GlacierHeaders.ARCHIVE_DESCRIPTION), DESCRIPTION);
+      assertEquals(request.getHeaders().get(GlacierHeaders.PART_SIZE), "4194304");
+      assertEquals(request.getHeaders().get(GlacierHeaders.ARCHIVE_DESCRIPTION), DESCRIPTION);
    }
 
    @Test
    public void testUploadPart() throws InterruptedException {
-      MockResponse mr = buildBaseResponse(204);
+      MockResponse.Builder mr = buildBaseResponse(204);
       mr.addHeader(GlacierHeaders.TREE_HASH, TREEHASH);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       assertThat(client.uploadPart(VAULT_NAME, MULTIPART_UPLOAD_ID, ContentRange.fromPartNumber(0, 4),
               buildPayload(4 * MiB))).isEqualTo(TREEHASH);
@@ -273,8 +273,8 @@ public class GlacierClientMockTest {
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getRequestLine(),
             "PUT /-/vaults/" + VAULT_NAME + "/multipart-uploads/" + MULTIPART_UPLOAD_ID + " " + HTTP);
-      assertEquals(request.getHeader(HttpHeaders.CONTENT_RANGE), "bytes 0-4194303/*");
-      assertEquals(request.getHeader(HttpHeaders.CONTENT_LENGTH), "4194304");
+      assertEquals(request.getHeaders().get(HttpHeaders.CONTENT_RANGE), "bytes 0-4194303/*");
+      assertEquals(request.getHeaders().get(HttpHeaders.CONTENT_LENGTH), "4194304");
    }
 
    // TODO: Change size to 4096 when moving to JDK 7
@@ -282,9 +282,9 @@ public class GlacierClientMockTest {
    public void testUploadPartMaxSize() throws InterruptedException {
       // force the server to discard the request body
       server.setBodyLimit(0);
-      MockResponse mr = buildBaseResponse(204);
+      MockResponse.Builder mr = buildBaseResponse(204);
       mr.addHeader(GlacierHeaders.TREE_HASH, TREEHASH);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       long size = 1024;
       ContentRange range = ContentRange.fromPartNumber(0, size);
@@ -301,16 +301,16 @@ public class GlacierClientMockTest {
 
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getRequestLine(), "PUT /-/vaults/" + VAULT_NAME + "/multipart-uploads/" + MULTIPART_UPLOAD_ID + " " + HTTP);
-      assertEquals(request.getHeader(HttpHeaders.CONTENT_RANGE), range.buildHeader());
-      assertEquals(request.getHeader(HttpHeaders.CONTENT_LENGTH), payload.getContentMetadata().getContentLength().toString());
+      assertEquals(request.getHeaders().get(HttpHeaders.CONTENT_RANGE), range.buildHeader());
+      assertEquals(request.getHeaders().get(HttpHeaders.CONTENT_LENGTH), payload.getContentMetadata().getContentLength().toString());
    }
 
    @Test
    public void testCompleteMultipartUpload() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(201);
+      MockResponse.Builder mr = buildBaseResponse(201);
       mr.addHeader(HttpHeaders.LOCATION, ARCHIVE_LOCATION);
       mr.addHeader(GlacierHeaders.ARCHIVE_ID, ARCHIVE_ID);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       HashCode partHashcode = HashCode.fromString("9bc1b2a288b26af7257a36277ae3816a7d4f16e89c1e7e77d0a5c48bad62b360");
       ImmutableMap<Integer, HashCode> map = ImmutableMap.of(
@@ -323,15 +323,15 @@ public class GlacierClientMockTest {
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getRequestLine(),
             "POST /-/vaults/" + VAULT_NAME + "/multipart-uploads/" + MULTIPART_UPLOAD_ID + " " + HTTP);
-      assertEquals(request.getHeader(GlacierHeaders.TREE_HASH),
+      assertEquals(request.getHeaders().get(GlacierHeaders.TREE_HASH),
             "9491cb2ed1d4e7cd53215f4017c23ec4ad21d7050a1e6bb636c4f67e8cddb844");
-      assertEquals(request.getHeader(GlacierHeaders.ARCHIVE_SIZE), "8388608");
+      assertEquals(request.getHeaders().get(GlacierHeaders.ARCHIVE_SIZE), "8388608");
    }
 
    @Test
    public void testAbortMultipartUpload() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(204);
-      server.enqueue(mr);
+      MockResponse.Builder mr = buildBaseResponse(204);
+      server.enqueue(mr.build());
 
       assertTrue(client.abortMultipartUpload(VAULT_NAME, MULTIPART_UPLOAD_ID));
 
@@ -341,11 +341,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testListParts() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listPartsResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listPartsResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       MultipartUploadMetadata mpu = client.listParts(VAULT_NAME, MULTIPART_UPLOAD_ID, PaginationOptions.Builder.limit(1).marker("1001"));
       assertThat(mpu.getArchiveDescription()).isEqualTo("archive description 1");
@@ -360,11 +360,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testListMultipartUploads() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listMultipartUploadsResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listMultipartUploadsResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       PaginatedMultipartUploadCollection mpus = client.listMultipartUploads(VAULT_NAME, PaginationOptions.Builder.limit(1).marker(MARKER));
       assertThat(mpus).extracting("archiveDescription").containsExactly("archive 2");
@@ -378,11 +378,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testListMultipartUploadsWithEmptyList() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listMultipartUploadsWithEmptyListResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listMultipartUploadsWithEmptyListResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       assertThat(client.listMultipartUploads(VAULT_NAME, PaginationOptions.Builder.limit(1).marker(MARKER))).isEmpty();
 
@@ -392,10 +392,10 @@ public class GlacierClientMockTest {
 
    @Test
    public void testInitiateArchiveRetrievalJob() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(202);
+      MockResponse.Builder mr = buildBaseResponse(202);
       mr.addHeader(HttpHeaders.LOCATION, VAULT_LOCATION + "/jobs/" + JOB_ID);
       mr.addHeader(GlacierHeaders.JOB_ID, JOB_ID);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       ContentRange range = ContentRange.fromString("2097152-4194303");
       ArchiveRetrievalJobRequest retrieval = ArchiveRetrievalJobRequest.builder()
@@ -407,7 +407,7 @@ public class GlacierClientMockTest {
 
       RecordedRequest request = server.takeRequest();
       Json json = new GsonWrapper(new Gson());
-      ArchiveRetrievalJobRequest job = json.fromJson(request.getBody().readUtf8(), ArchiveRetrievalJobRequest.class);
+      ArchiveRetrievalJobRequest job = json.fromJson(request.getBody().utf8(), ArchiveRetrievalJobRequest.class);
       assertThat(job.getDescription()).isEqualTo(DESCRIPTION);
       assertThat(job.getRange()).isEqualTo(range);
       assertThat(job.getArchiveId()).isEqualTo(ARCHIVE_ID);
@@ -418,10 +418,10 @@ public class GlacierClientMockTest {
 
    @Test
    public void testInitiateInventoryRetrievalJob() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(202);
+      MockResponse.Builder mr = buildBaseResponse(202);
       mr.addHeader(HttpHeaders.LOCATION, VAULT_LOCATION + "/jobs/" + JOB_ID);
       mr.addHeader(GlacierHeaders.JOB_ID, JOB_ID);
-      server.enqueue(mr);
+      server.enqueue(mr.build());
 
       String marker = "vyS0t2jHQe5qbcDggIeD50chS1SXwYMrkVKo0KHiTUjEYxBGCqRLKaiySzdN7QXGVVV5XZpNVG67pCZ_uykQXFMLaxOSu2hO_-5C0AtWMDrfo7LgVOyfnveDRuOSecUo3Ueq7K0";
       int limit = 10000;
@@ -439,7 +439,7 @@ public class GlacierClientMockTest {
 
       RecordedRequest request = server.takeRequest();
       Json json = new GsonWrapper(new Gson());
-      job = json.fromJson(request.getBody().readUtf8(), InventoryRetrievalJobRequest.class);
+      job = json.fromJson(request.getBody().utf8(), InventoryRetrievalJobRequest.class);
       assertThat(job.getFormat()).isEqualTo(format);
       assertThat(job.getParameters().getMarker()).isEqualTo(marker);
       assertThat(job.getParameters().getLimit()).isEqualTo(limit);
@@ -452,11 +452,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testDescribeJob() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/describeJobResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/describeJobResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       JobMetadata job = client.describeJob(VAULT_NAME, JOB_ID);
       assertThat(job.getAction()).isEqualTo("ArchiveRetrieval");
@@ -469,11 +469,11 @@ public class GlacierClientMockTest {
 
    @Test
    public void testListJobs() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/listJobsResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/listJobsResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       assertThat(client.listJobs(VAULT_NAME)).extracting("jobId").containsExactly(
                "s4MvaNHIh6mOa1f8iY4ioG2921SDPihXxh3Kv0FBX-JbNPctpRvE4c2_BifuhdGLqEhGBNGeB6Ub-JMunR9JoVa8y1hQ",
@@ -484,15 +484,15 @@ public class GlacierClientMockTest {
 
    @Test
    public void testGetJobOutput() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/getJobOutputResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/getJobOutputResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       Payload payload = client.getJobOutput(VAULT_NAME, JOB_ID);
       assertThat(payload.getContentMetadata().getContentType()).isEqualTo(MediaType.JSON_UTF_8.toString());
-      assertThat(payload.getContentMetadata().getContentLength()).isEqualTo(mr.getBody().size());
+      assertThat(payload.getContentMetadata().getContentLength()).isEqualTo(mr.getBody().getContentLength());
       assertThat(payload.openStream())
               .hasContentEqualTo(Resources.getResource(GlacierClientMockTest.class,
                       "/json/getJobOutputResponseBody.json").openStream());
@@ -503,28 +503,28 @@ public class GlacierClientMockTest {
 
    @Test
    public void testGetJobOutputWithContentRange() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(206);
+      MockResponse.Builder mr = buildBaseResponse(206);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/getJobOutputResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/getJobOutputResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       ContentRange range = ContentRange.fromString("16-32");
       client.getJobOutput(VAULT_NAME, JOB_ID, range);
 
       RecordedRequest request = server.takeRequest();
-      assertEquals(request.getHeader("Range"), "bytes=" + range.toString());
+      assertEquals(request.getHeaders().get("Range"), "bytes=" + range.toString());
       assertEquals(request.getRequestLine(),
               "GET /-/vaults/" + VAULT_NAME + "/jobs/" + JOB_ID + "/output " + HTTP);
    }
 
    @Test
    public void testGetInventoryRetrievalOutput() throws IOException, InterruptedException {
-      MockResponse mr = buildBaseResponse(200);
+      MockResponse.Builder mr = buildBaseResponse(200);
       mr.addHeader(HttpHeaders.CONTENT_TYPE, MediaType.JSON_UTF_8);
-      mr.setBody(getResponseBody("/json/getJobOutputResponseBody.json"));
-      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().size());
-      server.enqueue(mr);
+      mr.body(getResponseBody("/json/getJobOutputResponseBody.json"));
+      mr.addHeader(HttpHeaders.CONTENT_LENGTH, mr.getBody().getContentLength());
+      server.enqueue(mr.build());
 
       ArchiveMetadataCollection archives = client.getInventoryRetrievalOutput(VAULT_NAME, JOB_ID);
       assertThat(archives.getVaultARN()).isEqualTo("arn:aws:glacier:us-east-1:012345678901:vaults/examplevault");

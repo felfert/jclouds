@@ -16,9 +16,9 @@
  */
 package org.jclouds.azurecompute.arm.features;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.assertEquals;
 
 import java.net.URI;
@@ -37,7 +37,7 @@ import org.jclouds.azurecompute.arm.domain.MetricAlertProperties;
 import org.jclouds.azurecompute.arm.internal.BaseAzureComputeApiMockTest;
 import org.testng.annotations.Test;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 @Test(groups = "unit", testName = "MetricAlertApiMockTest", singleThreaded = true)
 public class MetricAlertApiMockTest extends BaseAzureComputeApiMockTest {
@@ -121,7 +121,7 @@ public class MetricAlertApiMockTest extends BaseAzureComputeApiMockTest {
 	}
 
 	public void testListEmpty() throws Exception {
-		server.enqueue(new MockResponse().setResponseCode(404));
+		server.enqueue(new MockResponse.Builder().code(404).build());
 		final MetricAlertApi metricAlertApi = api.getMetricAlertApi("myResourceGroup");
 		List<MetricAlert> list = metricAlertApi.list();
 		assertTrue(list.isEmpty());

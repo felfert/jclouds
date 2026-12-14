@@ -19,7 +19,7 @@ package org.jclouds.aws.ec2.features;
 import static com.google.common.collect.Iterables.getOnlyElement;
 import static org.testng.Assert.assertEquals;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.domain.PlacementGroup;
 import org.jclouds.aws.ec2.internal.BaseAWSEC2ApiMockTest;
@@ -46,7 +46,7 @@ public class PlacementGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describePlacementGroupsInRegionWithFilter_404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       assertEquals(placementApi().describePlacementGroupsInRegionWithFilter(DEFAULT_REGION,
                   ImmutableMultimap.of("strategy", "cluster")), ImmutableSet.of());
@@ -57,7 +57,7 @@ public class PlacementGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deletePlacementGroupInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       placementApi().deletePlacementGroupInRegion(DEFAULT_REGION, "name");
 
@@ -67,7 +67,7 @@ public class PlacementGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deletePlacementGroupInRegion_404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       placementApi().deletePlacementGroupInRegion(DEFAULT_REGION, "name");
 
@@ -77,7 +77,7 @@ public class PlacementGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void createPlacementGroupInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       placementApi().createPlacementGroupInRegion(DEFAULT_REGION, "name");
 
@@ -87,7 +87,7 @@ public class PlacementGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void createPlacementGroupInRegion_strategy() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       placementApi().createPlacementGroupInRegion(DEFAULT_REGION, "name", "cluster");
 

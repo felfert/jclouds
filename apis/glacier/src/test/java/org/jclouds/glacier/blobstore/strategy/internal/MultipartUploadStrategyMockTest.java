@@ -48,9 +48,9 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.hash.HashCode;
 import com.google.common.net.HttpHeaders;
 import com.google.inject.Module;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 @Test(groups = {"mock"}, singleThreaded = true)
 public class MultipartUploadStrategyMockTest {
@@ -81,17 +81,17 @@ public class MultipartUploadStrategyMockTest {
 
    @AfterMethod
    private void shutdownServer() throws IOException {
-      server.shutdown();
+      server.close();
    }
 
    @Test
    public void testSequentialMPU() throws IOException, InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(201).addHeader(MULTIPART_UPLOAD_ID, "upload-id"));
+      server.enqueue(new MockResponse.Builder().code(201).addHeader(MULTIPART_UPLOAD_ID, "upload-id").build());
       for (int i = 0; i < 12; i++) {
-         server.enqueue(new MockResponse().setResponseCode(204).addHeader(TREE_HASH, hash8));
+         server.enqueue(new MockResponse.Builder().code(204).addHeader(TREE_HASH, hash8).build());
       }
-      server.enqueue(new MockResponse().setResponseCode(204).addHeader(TREE_HASH, hash4));
-      server.enqueue(new MockResponse().setResponseCode(201).addHeader(ARCHIVE_ID, "archive-id"));
+      server.enqueue(new MockResponse.Builder().code(204).addHeader(TREE_HASH, hash4).build());
+      server.enqueue(new MockResponse.Builder().code(201).addHeader(ARCHIVE_ID, "archive-id").build());
 
       SequentialMultipartUploadStrategy strat = new SequentialMultipartUploadStrategy(client,
             new BaseSlicingStrategy(new BasePayloadSlicer()));
@@ -101,14 +101,14 @@ public class MultipartUploadStrategyMockTest {
 
       RecordedRequest initiate = server.takeRequest();
       assertThat(initiate.getRequestLine()).isEqualTo("POST /-/vaults/vault/multipart-uploads HTTP/1.1");
-      assertThat(initiate.getHeader(ARCHIVE_DESCRIPTION)).isEqualTo("test");
-      assertThat(Long.parseLong(initiate.getHeader(PART_SIZE))).isEqualTo(8 * MiB);
+      assertThat(initiate.getHeaders().get(ARCHIVE_DESCRIPTION)).isEqualTo("test");
+      assertThat(Long.parseLong(initiate.getHeaders().get(PART_SIZE))).isEqualTo(8 * MiB);
 
       RecordedRequest p1 = server.takeRequest();
       assertThat(p1.getRequestLine())
             .isEqualTo("PUT /-/vaults/vault/multipart-uploads/upload-id HTTP/1.1");
-      assertThat(Long.parseLong(p1.getHeader(HttpHeaders.CONTENT_LENGTH))).isEqualTo(8388608);
-      assertThat(HashCode.fromString(p1.getHeader(TREE_HASH))).isEqualTo(hash8);
+      assertThat(Long.parseLong(p1.getHeaders().get(HttpHeaders.CONTENT_LENGTH))).isEqualTo(8388608);
+      assertThat(HashCode.fromString(p1.getHeaders().get(TREE_HASH))).isEqualTo(hash8);
 
       for (int i = 0; i < 11; i++) {
          server.takeRequest();
@@ -117,21 +117,21 @@ public class MultipartUploadStrategyMockTest {
       RecordedRequest p13 = server.takeRequest();
       assertThat(p13.getRequestLine())
             .isEqualTo("PUT /-/vaults/vault/multipart-uploads/upload-id HTTP/1.1");
-      assertThat(HashCode.fromString(p13.getHeader(TREE_HASH))).isEqualTo(hash4);
-      assertThat(Long.parseLong(p13.getHeader(HttpHeaders.CONTENT_LENGTH))).isEqualTo(4194304);
+      assertThat(HashCode.fromString(p13.getHeaders().get(TREE_HASH))).isEqualTo(hash4);
+      assertThat(Long.parseLong(p13.getHeaders().get(HttpHeaders.CONTENT_LENGTH))).isEqualTo(4194304);
 
       RecordedRequest complete = server.takeRequest();
       assertThat(complete.getRequestLine()).isEqualTo("POST /-/vaults/vault/multipart-uploads/upload-id HTTP/1.1");
-      assertThat(HashCode.fromString(complete.getHeader(TREE_HASH))).isEqualTo(hcomp);
-      assertThat(Long.parseLong(complete.getHeader(ARCHIVE_SIZE))).isEqualTo(100 * MiB);
+      assertThat(HashCode.fromString(complete.getHeaders().get(TREE_HASH))).isEqualTo(hcomp);
+      assertThat(Long.parseLong(complete.getHeaders().get(ARCHIVE_SIZE))).isEqualTo(100 * MiB);
    }
 
    @Test(expectedExceptions = HttpResponseException.class)
    public void testSequentialMPUAbort() throws InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(201).addHeader(MULTIPART_UPLOAD_ID, "upload-id"));
-      server.enqueue(new MockResponse().setResponseCode(204).addHeader(TREE_HASH, hash8));
-      server.enqueue(new MockResponse().setResponseCode(404));
-      server.enqueue(new MockResponse().setResponseCode(204));
+      server.enqueue(new MockResponse.Builder().code(201).addHeader(MULTIPART_UPLOAD_ID, "upload-id").build());
+      server.enqueue(new MockResponse.Builder().code(204).addHeader(TREE_HASH, hash8).build());
+      server.enqueue(new MockResponse.Builder().code(404).build());
+      server.enqueue(new MockResponse.Builder().code(204).build());
 
       SequentialMultipartUploadStrategy strat = new SequentialMultipartUploadStrategy(client,
             new BaseSlicingStrategy(new BasePayloadSlicer()));

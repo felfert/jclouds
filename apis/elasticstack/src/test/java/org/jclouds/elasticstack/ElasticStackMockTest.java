@@ -27,9 +27,9 @@ import java.util.Set;
 
 import jakarta.ws.rs.core.HttpHeaders;
 
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.elasticstack.domain.StandardDrive;
 import org.jclouds.http.BaseMockWebServerTest;
@@ -47,8 +47,8 @@ import com.google.inject.Module;
 public class ElasticStackMockTest extends BaseMockWebServerTest {
 
    public void testListStandardDrives() throws IOException, InterruptedException {
-      MockWebServer server = mockWebServer(new MockResponse()
-            .setBody(payloadFromResource("/standard_drives_uuids.txt")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder()
+            .body(payloadFromResource("/standard_drives_uuids.txt")).build());
       ElasticStackApi api = api(ElasticStackApi.class, server.url("/").toString());
 
       try {
@@ -60,12 +60,12 @@ public class ElasticStackMockTest extends BaseMockWebServerTest {
          assertEquals(request.getRequestLine(), "GET /drives/list/standard HTTP/1.1");
       } finally {
          api.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListStandardDriveInfo() throws IOException, InterruptedException {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/standard_drives.txt")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/standard_drives.txt")).build());
       ElasticStackApi api = api(ElasticStackApi.class, server.url("/").toString());
 
       try {
@@ -77,12 +77,12 @@ public class ElasticStackMockTest extends BaseMockWebServerTest {
          assertEquals(request.getRequestLine(), "GET /drives/info/standard HTTP/1.1");
       } finally {
          api.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    private static void assertAuthentication(final RecordedRequest request) throws InterruptedException {
-      assertEquals(request.getHeader(HttpHeaders.AUTHORIZATION), "Basic dXVpZDphcGlrZXk=");
+      assertEquals(request.getHeaders().get(HttpHeaders.AUTHORIZATION), "Basic dXVpZDphcGlrZXk=");
    }
 
    private String payloadFromResource(String resource) {

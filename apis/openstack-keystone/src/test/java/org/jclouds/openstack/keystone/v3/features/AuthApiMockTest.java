@@ -21,7 +21,7 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.openstack.keystone.v3.domain.Token;
 import org.jclouds.openstack.keystone.v3.domain.User;
@@ -43,7 +43,7 @@ public class AuthApiMockTest extends BaseV3KeystoneApiMockTest {
       assertEquals(server.getRequestCount(), 2);
       assertAuthentication(server);
       RecordedRequest request = assertSent(server, "GET", "/auth/tokens");
-      assertEquals(request.getHeader("X-Subject-Token"), authToken);
+      assertEquals(request.getHeaders().get("X-Subject-Token"), authToken);
    }
 
    public void testGetTokenReturns404() throws InterruptedException {
@@ -56,7 +56,7 @@ public class AuthApiMockTest extends BaseV3KeystoneApiMockTest {
       assertEquals(server.getRequestCount(), 2);
       assertAuthentication(server);
       RecordedRequest request = assertSent(server, "GET", "/auth/tokens");
-      assertEquals(request.getHeader("X-Subject-Token"), "foo");
+      assertEquals(request.getHeaders().get("X-Subject-Token"), "foo");
    }
    
    public void testIsValidToken() throws InterruptedException {
@@ -69,7 +69,7 @@ public class AuthApiMockTest extends BaseV3KeystoneApiMockTest {
       assertEquals(server.getRequestCount(), 2);
       assertAuthentication(server);
       RecordedRequest request = assertSent(server, "HEAD", "/auth/tokens");
-      assertEquals(request.getHeader("X-Subject-Token"), authToken);
+      assertEquals(request.getHeaders().get("X-Subject-Token"), authToken);
    }
 
    public void testIsValidTokenReturns404() throws InterruptedException {
@@ -82,7 +82,7 @@ public class AuthApiMockTest extends BaseV3KeystoneApiMockTest {
       assertEquals(server.getRequestCount(), 2);
       assertAuthentication(server);
       RecordedRequest request = assertSent(server, "HEAD", "/auth/tokens");
-      assertEquals(request.getHeader("X-Subject-Token"), "foo");
+      assertEquals(request.getHeaders().get("X-Subject-Token"), "foo");
    }
    
    public void testGetUserOfToken() throws InterruptedException {
@@ -96,7 +96,7 @@ public class AuthApiMockTest extends BaseV3KeystoneApiMockTest {
       assertEquals(server.getRequestCount(), 2);
       assertAuthentication(server);
       RecordedRequest request = assertSent(server, "GET", "/auth/tokens");
-      assertEquals(request.getHeader("X-Subject-Token"), authToken);
+      assertEquals(request.getHeaders().get("X-Subject-Token"), authToken);
    }
 
    public void testGetUserOfTokenReturns404() throws InterruptedException {
@@ -109,6 +109,6 @@ public class AuthApiMockTest extends BaseV3KeystoneApiMockTest {
       assertEquals(server.getRequestCount(), 2);
       assertAuthentication(server);
       RecordedRequest request = assertSent(server, "GET", "/auth/tokens");
-      assertEquals(request.getHeader("X-Subject-Token"), "foo");
+      assertEquals(request.getHeaders().get("X-Subject-Token"), "foo");
    }
 }

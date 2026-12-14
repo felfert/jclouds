@@ -21,7 +21,7 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.domain.VPC;
 import org.jclouds.aws.ec2.internal.BaseAWSEC2ApiMockTest;
@@ -58,7 +58,7 @@ public class VPCApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeVpcsInRegionReturns404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       assertEquals(vpcApi().describeVpcsInRegion(DEFAULT_REGION), FluentIterable.from(ImmutableSet.of()));
 
@@ -78,7 +78,7 @@ public class VPCApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deleteVpcReturns404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       assertFalse(vpcApi().deleteVpc(DEFAULT_REGION, "vpc-id"));
 

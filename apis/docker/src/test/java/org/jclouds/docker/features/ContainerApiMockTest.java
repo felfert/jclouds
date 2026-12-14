@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.docker.DockerApi;
 import org.jclouds.docker.config.DockerParserModule;
@@ -44,53 +44,53 @@ import com.google.common.collect.ImmutableList;
 public class ContainerApiMockTest extends BaseDockerMockTest {
 
    public void testListContainers() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/containers.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/containers.json")).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          assertEquals(api.listContainers(), new ContainersParseTest().expected());
          assertSent(server, "GET", "/containers/json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListNonexistentContainers() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          assertEquals(api.listContainers(), ImmutableList.of());
          assertSent(server, "GET", "/containers/json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test(timeOut = 10000L)
    public void testListAllContainers() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/containers.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/containers.json")).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          assertEquals(api.listContainers(ListContainerOptions.Builder.all(true)), new ContainersParseTest().expected());
          assertSent(server, "GET", "/containers/json?all=true");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/container.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/container.json")).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString(), new DockerParserModule()).getContainerApi();
       String containerId = "e475abdf3e139a5e1e158b38b6cb290a1bec856d39d5a951f015dfb8fcba7331";
       try {
          assertEquals(api.inspectContainer(containerId), new ContainerParseTest().expected());
          assertSent(server, "GET", "/containers/" + containerId + "/json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/container-creation.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/container-creation.json")).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       Config containerConfig = Config.builder()
               .cmd(ImmutableList.of("date"))
@@ -106,12 +106,12 @@ public class ContainerApiMockTest extends BaseDockerMockTest {
          assertNotNull(container);
          assertThat(container.id()).isEqualTo("c6c74153ae4b1d1633d68890a68d89c40aa5e284a1ea016cbc6ef0e634ee37b2");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testRemoveContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       String containerId = "6d35806c1bd2b25cd92bba2d2c2c5169dc2156f53ab45c2b62d76e2d2fee14a9";
 
@@ -120,118 +120,118 @@ public class ContainerApiMockTest extends BaseDockerMockTest {
          assertSent(server, "DELETE", "/containers/" + containerId);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testStartContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.startContainer("1");
          assertSent(server, "POST", "/containers/1/start");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testStopContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.stopContainer("1");
          assertSent(server, "POST", "/containers/1/stop");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
 
    public void testCommitContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(201));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(201).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.commit();
          assertSent(server, "POST", "/commit");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testPauseContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.pause("1");
          assertSent(server, "POST", "/containers/1/pause");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUnpauseContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.unpause("1");
          assertSent(server, "POST", "/containers/1/unpause");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testAttachContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.attach("1");
          assertSent(server, "POST", "/containers/1/attach");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testWaitContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.wait("1");
          assertSent(server, "POST", "/containers/1/wait");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testRestartContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.restart("1");
          assertSent(server, "POST", "/containers/1/restart");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testKillContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.kill("1");
          assertSent(server, "POST", "/containers/1/kill");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCopyFileFromContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(204));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(204).build());
       ContainerApi api = api(DockerApi.class, server.url("/").toString()).getContainerApi();
       try {
          api.copy("1", Resource.create("test"));
          assertSent(server, "POST", "/containers/1/copy");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

@@ -19,7 +19,7 @@ package org.jclouds.azurecompute.arm.features;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.domain.MetricDefinition;
 import org.jclouds.azurecompute.arm.domain.MetricName;
@@ -53,7 +53,7 @@ public class MetricDefinitionsApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testEmptyList() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final MetricDefinitionsApi metricDefinitionsApi = api.getMetricsDefinitionsApi(resourceId);
 

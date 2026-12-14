@@ -21,8 +21,8 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.http.config.JavaUrlHttpCommandExecutorServiceModule;
 import org.jclouds.softlayer.SoftLayerApi;
@@ -45,183 +45,183 @@ import com.google.common.collect.ImmutableSet;
 public class VirtualGuestApiMockTest extends BaseSoftLayerMockTest {
 
     public void testGetVirtualGuest() throws Exception {
-       MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/virtual_guest_get.json")));
+       MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/virtual_guest_get.json")).build());
        VirtualGuestApi api = getVirtualGuestApi(server);
 
        try {
           assertEquals(api.getVirtualGuest(3001812), new VirtualGuestParseTest().expected());
           assertSent(server, "GET", "/SoftLayer_Virtual_Guest/3001812/getObject?objectMask=id%3Bhostname%3Bdomain%3BfullyQualifiedDomainName%3BpowerState%3BmaxCpu%3BmaxMemory%3BstatusId%3BoperatingSystem.passwords%3BprimaryBackendIpAddress%3BprimaryIpAddress%3BactiveTransactionCount%3BblockDevices.diskImage%3Bdatacenter%3BtagReferences%3BprivateNetworkOnlyFlag%3BsshKeys");
        } finally {
-          server.shutdown();
+          server.close();
        }
     }
 
     public void testGetVirtualGuestFiltered() throws Exception {
-       MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/virtual_guest_get_filtered.json")));
+       MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/virtual_guest_get_filtered.json")).build());
        VirtualGuestApi api = getVirtualGuestApi(server);
 
        try {
           assertEquals(api.getVirtualGuestFiltered(3001812, "id;primaryBackendNetworkComponent;primaryBackendNetworkComponent.networkVlan"), new VirtualGuestFilteredParseTest().expected());
           assertSent(server, "GET", "/SoftLayer_Virtual_Guest/3001812/getObject?objectMask=id%3BprimaryBackendNetworkComponent%3BprimaryBackendNetworkComponent.networkVlan");
        } finally {
-          server.shutdown();
+          server.close();
        }
     }
 
    public void testGetNullVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = getVirtualGuestApi(server);
       try {
          assertNull(api.getVirtualGuest(3001812));
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/3001812/getObject?objectMask=id%3Bhostname%3Bdomain%3BfullyQualifiedDomainName%3BpowerState%3BmaxCpu%3BmaxMemory%3BstatusId%3BoperatingSystem.passwords%3BprimaryBackendIpAddress%3BprimaryIpAddress%3BactiveTransactionCount%3BblockDevices.diskImage%3Bdatacenter%3BtagReferences%3BprivateNetworkOnlyFlag%3BsshKeys");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/virtual_guest_get.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/virtual_guest_get.json")).build());
       VirtualGuestApi api = getVirtualGuestApi(server);
       VirtualGuest virtualGuest = createVirtualGuest();
       try {
          assertEquals(api.createVirtualGuest(virtualGuest), new VirtualGuestParseTest().expected());
          assertSent(server, "POST", "/SoftLayer_Virtual_Guest");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          assertTrue(api.deleteVirtualGuest(1301396));
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/deleteObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteNonExistingVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          assertFalse(api.deleteVirtualGuest(1301396));
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/deleteObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetCreateObjectOptions() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/container_virtual_guest_configuration.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/container_virtual_guest_configuration.json")).build());
       VirtualGuestApi api = getVirtualGuestApi(server);
       try {
          assertEquals(api.getCreateObjectOptions(), new GetCreateObjectOptionsParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/getCreateObjectOptions");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNullCreateObjectOptions() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          assertNull(api.getCreateObjectOptions());
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/getCreateObjectOptions");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testRebootHardVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/datacenter_get.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/datacenter_get.json")).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          api.rebootHardVirtualGuest(1301396);
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/rebootHard.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testRebootNonExistingVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          api.rebootHardVirtualGuest(1301396);
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/rebootHard.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testPauseVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/datacenter_get.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/datacenter_get.json")).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          api.pauseVirtualGuest(1301396);
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/pause.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testPauseNonExistingVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          api.pauseVirtualGuest(1301396);
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/pause.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testResumeVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/datacenter_get.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/datacenter_get.json")).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          api.resumeVirtualGuest(1301396);
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/resume.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testResumeNonExistingVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       try {
          api.resumeVirtualGuest(1301396);
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest/1301396/resume.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testSetTagsOnVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/virtual_guest_set_tags_response.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/virtual_guest_set_tags_response.json")).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       VirtualGuest virtualGuest = createVirtualGuest();
       try {
          assertTrue(api.setTags(virtualGuest.getId(), ImmutableSet.of("test1", "test2", "test3")));
          assertSent(server, "POST", "/SoftLayer_Virtual_Guest/1301396/setTags");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testSetTagsOnNonExistingVirtualGuest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestApi api = api(SoftLayerApi.class, server.url("/").toString()).getVirtualGuestApi();
       VirtualGuest virtualGuest = createVirtualGuest();
       try {
          assertFalse(api.setTags(virtualGuest.getId(), ImmutableSet.of("test1", "test2", "test3")));
          assertSent(server, "POST", "/SoftLayer_Virtual_Guest/1301396/setTags");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

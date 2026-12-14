@@ -30,9 +30,9 @@ import java.net.URISyntaxException;
 import java.util.Properties;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.azurecompute.arm.AzureComputeApi;
@@ -115,7 +115,7 @@ public class BaseAzureComputeApiMockTest {
    
    @AfterMethod(alwaysRun = true)
    public void stop() throws IOException {
-      server.shutdown();
+      server.close();
       api.close();
    }
 
@@ -124,37 +124,37 @@ public class BaseAzureComputeApiMockTest {
    }
 
    protected MockResponse jsonResponse(String resource) {
-      return new MockResponse().addHeader("Content-Type", "application/json").setBody(stringFromResource(resource));
+      return new MockResponse.Builder().addHeader("Content-Type", "application/json").body(stringFromResource(resource)).build();
    }
 
    protected MockResponse response404() {
-      return new MockResponse().setStatus("HTTP/1.1 404 Not Found");
+      return new MockResponse.Builder().status("HTTP/1.1 404 Not Found").build();
    }
 
    protected MockResponse response200() {
-      return new MockResponse().setStatus("HTTP/1.1 200 OK");
+      return new MockResponse.Builder().status("HTTP/1.1 200 OK").build();
    }
 
    protected MockResponse response202() {
-      return new MockResponse().setStatus("HTTP/1.1 202 Accepted");
+      return new MockResponse.Builder().status("HTTP/1.1 202 Accepted").build();
    }
 
    protected MockResponse response204() {
-      return new MockResponse().setStatus("HTTP/1.1 204 No Content");
+      return new MockResponse.Builder().status("HTTP/1.1 204 No Content").build();
    }
 
    protected MockResponse response202WithHeader() {
-      return new MockResponse()
-            .setStatus("HTTP/1.1 202 Accepted")
+      return new MockResponse.Builder()
+            .status("HTTP/1.1 202 Accepted")
             .addHeader(
                   "Location",
-                  "https://management.azure.com/subscriptions/SUBSCRIPTIONID/operationresults/eyJqb2JJZCI6IlJFU09VUkNFR1JPVVBERUxFVElPTkpPQi1SVEVTVC1DRU5UUkFMVVMiLCJqb2JMb2NhdGlvbiI6ImNlbnRyYWx1cyJ9?api-version=2014-04-01");
+                  "https://management.azure.com/subscriptions/SUBSCRIPTIONID/operationresults/eyJqb2JJZCI6IlJFU09VUkNFR1JPVVBERUxFVElPTkpPQi1SVEVTVC1DRU5UUkFMVVMiLCJqb2JMb2NhdGlvbiI6ImNlbnRyYWx1cyJ9?api-version=2014-04-01").build();
    }
 
    protected MockResponse response200WithHeader() {
-      return new MockResponse()
-              .setStatus("HTTP/1.1 200 O")
-              .addHeader("Location", "https://management.azure.com/subscriptions/SUBSCRIPTIONID/operationresults/eyJqb2JJZCI6IlJFU09VUkNFR1JPVVBERUxFVElPTkpPQi1SVEVTVC1DRU5UUkFMVVMiLCJqb2JMb2NhdGlvbiI6ImNlbnRyYWx1cyJ9?api-version=2014-04-01");
+      return new MockResponse.Builder()
+              .status("HTTP/1.1 200 O")
+              .addHeader("Location", "https://management.azure.com/subscriptions/SUBSCRIPTIONID/operationresults/eyJqb2JJZCI6IlJFU09VUkNFR1JPVVBERUxFVElPTkpPQi1SVEVTVC1DRU5UUkFMVVMiLCJqb2JMb2NhdGlvbiI6ImNlbnRyYWx1cyJ9?api-version=2014-04-01").build();
    }
 
    protected String stringFromResource(String resourceName) {
@@ -172,17 +172,17 @@ public class BaseAzureComputeApiMockTest {
    protected RecordedRequest assertSent(MockWebServer server, String method, String path) throws InterruptedException {
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getMethod(), method);
-      assertEquals(request.getPath(), path);
-      assertEquals(request.getHeader("Accept"), "application/json");
-      assertEquals(request.getHeader("Authorization"), "Bearer " + MOCK_BEARER_TOKEN);
+      assertEquals(request.getTarget(), path);
+      assertEquals(request.getHeaders().get("Accept"), "application/json");
+      assertEquals(request.getHeaders().get("Authorization"), "Bearer " + MOCK_BEARER_TOKEN);
       return request;
    }
 
    protected RecordedRequest assertSent(MockWebServer server, String method, String path, String json)
          throws InterruptedException {
       RecordedRequest request = assertSent(server, method, path);
-      assertEquals(request.getHeader("Content-Type"), "application/json");
-      assertEquals(parser.parse(request.getBody().readUtf8()), parser.parse(json));
+      assertEquals(request.getHeaders().get("Content-Type"), "application/json");
+      assertEquals(parser.parse(request.getBody().utf8()), parser.parse(json));
       return request;
    }
    

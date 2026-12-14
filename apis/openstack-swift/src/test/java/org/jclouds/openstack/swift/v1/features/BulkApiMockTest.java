@@ -19,9 +19,9 @@ package org.jclouds.openstack.swift.v1.features;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jboss.shrinkwrap.api.GenericArchive;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
@@ -51,8 +51,8 @@ public class BulkApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
       byte[] tarGz = ByteStreams2.toByteArrayAndClose(files.as(TarGzExporter.class).exportAsInputStream());
 
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody("{\"Number Files Created\": 10, \"Errors\": []}")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body("{\"Number Files Created\": 10, \"Errors\": []}").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -66,9 +66,9 @@ public class BulkApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertAuthentication(server);
          RecordedRequest extractRequest = server.takeRequest();
          assertRequest(extractRequest, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer?extract-archive=tar.gz");
-         assertEquals(extractRequest.getBody().readByteArray(), tarGz);
+         assertEquals(extractRequest.getBody().toByteArray(), tarGz);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

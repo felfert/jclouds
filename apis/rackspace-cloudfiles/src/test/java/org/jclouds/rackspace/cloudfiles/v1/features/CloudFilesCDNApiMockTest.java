@@ -35,8 +35,8 @@ import static org.testng.Assert.assertTrue;
 import java.net.URI;
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.v2_0.internal.BaseOpenStackMockTest;
 import org.jclouds.rackspace.cloudfiles.v1.CloudFilesApi;
@@ -58,8 +58,8 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
 
    public void testList() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/cdn_container_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/cdn_container_list.json")).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -73,14 +73,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "GET", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/?format=json&enabled_only=true");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListIsEmpty() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -94,14 +94,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
 
          assertTrue(cdnContainers.isEmpty());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListWithOptions() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/cdn_container_list_at.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/cdn_container_list_at.json")).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -118,14 +118,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "GET", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/?format=json&enabled_only=true&marker=cdn-container-3");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListWithOptionsIsEmpty() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -139,14 +139,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertNotNull(containers);
          assertTrue(containers.isEmpty());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEnable() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(201).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -159,14 +159,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEnableFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -177,14 +177,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEnableWithTTL() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(201).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -197,14 +197,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEnableWithTTLFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -217,14 +217,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDisable() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(201).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -236,14 +236,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDisableFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -256,14 +256,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGet() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(201).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -276,14 +276,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "HEAD", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetCDNContainerWithSpaces() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(201).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -296,14 +296,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "HEAD", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/cdn-container%20with%20spaces");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -314,14 +314,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertRequest(server.takeRequest(), "HEAD", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
          assertNull(cdnContainer);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testPurgeObject() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -333,14 +333,14 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "DELETE", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testPurgeObjectFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -352,16 +352,16 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "DELETE", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdate() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json")).setResponseCode(200)));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(200)));
-      server.enqueue(addCommonHeaders(updatedResponse().setResponseCode(204)));
-      server.enqueue(addCommonHeaders(updatedResponse().setResponseCode(200)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).code(200).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(200).build()));
+      server.enqueue(addCommonHeaders(updatedResponse().newBuilder().code(204).build()));
+      server.enqueue(addCommonHeaders(updatedResponse().newBuilder().code(200).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -394,15 +394,15 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertRequest(server.takeRequest(), "POST", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
          assertRequest(server.takeRequest(), "HEAD", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json")).setResponseCode(200)));
-      server.enqueue(addCommonHeaders(enabledResponse().setResponseCode(200)));
-      server.enqueue(addCommonHeaders(updatedResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).code(200).build()));
+      server.enqueue(addCommonHeaders(enabledResponse().newBuilder().code(200).build()));
+      server.enqueue(addCommonHeaders(updatedResponse().newBuilder().code(404).build()));
 
       try {
          CloudFilesApi api = api(server.url("/").toString(), "rackspace-cloudfiles");
@@ -418,7 +418,7 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          assertRequest(server.takeRequest(), "HEAD", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
          assertRequest(server.takeRequest(), "POST", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container-1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -456,7 +456,7 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
          .build();
 
    private static MockResponse enabledResponse() {
-      return new MockResponse()
+      return new MockResponse.Builder()
             .addHeader(CDN_ENABLED, "true")
             .addHeader(CDN_LOG_RETENTION, "false")
             .addHeader(CDN_TTL, "777777")
@@ -465,11 +465,11 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
             .addHeader(CDN_STREAMING_URI, "http://streaming-id-1.stream.rackspace.com")
             .addHeader(CDN_IOS_URI, "http://ios-id-1.iosr.rackspace.com")
             .addHeader(CONTENT_LENGTH, "0")
-            .addHeader(CONTENT_TYPE, "text/plain; charset=UTF-8");
+            .addHeader(CONTENT_TYPE, "text/plain; charset=UTF-8").build();
    }
 
    private static MockResponse updatedResponse() {
-      return new MockResponse()
+      return new MockResponse.Builder()
             .addHeader(CDN_ENABLED, "false")
             .addHeader(CDN_LOG_RETENTION, "true")
             .addHeader(CDN_TTL, "7654321")
@@ -478,7 +478,7 @@ public class CloudFilesCDNApiMockTest extends BaseOpenStackMockTest<CloudFilesAp
             .addHeader(CDN_STREAMING_URI, "http://streaming-id-1.stream.rackspace.com")
             .addHeader(CDN_IOS_URI, "http://ios-id-1.iosr.rackspace.com")
             .addHeader(CONTENT_LENGTH, "0")
-            .addHeader(CONTENT_TYPE, "text/plain; charset=UTF-8");
+            .addHeader(CONTENT_TYPE, "text/plain; charset=UTF-8").build();
    }
 
    private static final ImmutableList<CDNContainer> mockContainers = ImmutableList.of(

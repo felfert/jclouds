@@ -18,8 +18,8 @@ package org.jclouds.softlayer.features;
 
 import com.google.common.collect.ImmutableList;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.http.config.JavaUrlHttpCommandExecutorServiceModule;
 import org.jclouds.softlayer.SoftLayerApi;
@@ -44,7 +44,7 @@ import static org.testng.Assert.assertFalse;
 public class NetworkApiMockTest extends BaseSoftLayerMockTest {
 
    public void testListNetworks() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/network_list.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/network_list.json")).build());
       NetworkApi api = getNetworkApi(server);
 
       Iterable<Network> networks = api.listNetworks();
@@ -55,24 +55,24 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
 
          assertSent(server, "GET", "/SoftLayer_Network/getAllObjects?objectMask=mask.subnets");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEmptyListNetworks() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       try {
          assertTrue(api.listNetworks().isEmpty());
          assertSent(server, "GET", "/SoftLayer_Network/getAllObjects?objectMask=mask.subnets");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/network_createObject.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/network_createObject.json")).build());
       NetworkApi api = getNetworkApi(server);
 
       Network.CreateNetwork createNetwork = Network.CreateNetwork.builder()
@@ -88,12 +88,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "POST", "/SoftLayer_Network/createObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/network_get_153001.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/network_get_153001.json")).build());
       NetworkApi api = getNetworkApi(server);
 
       Network network = api.getNetwork(153001);
@@ -102,24 +102,24 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "GET", "/SoftLayer_Network/153001/getObject?objectMask=mask.subnets");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNullNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       try {
          assertNull(api.getNetwork(153001));
          assertSent(server, "GET", "/SoftLayer_Network/153001/getObject?objectMask=mask.subnets");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetName() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("testNet"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("testNet").build());
       NetworkApi api = getNetworkApi(server);
 
       String name = api.getName(153001);
@@ -128,24 +128,24 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "GET", "/SoftLayer_Network/153001/getName");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNullName() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       try {
          assertNull(api.getName(153001));
          assertSent(server, "GET", "/SoftLayer_Network/153001/getName");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNotes() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("testNotes"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("testNotes").build());
       NetworkApi api = getNetworkApi(server);
 
       String notes = api.getNotes(153001);
@@ -154,24 +154,24 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "GET", "/SoftLayer_Network/153001/getNotes");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNullNotes() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       try {
          assertNull(api.getNotes(153001));
          assertSent(server, "GET", "/SoftLayer_Network/153001/getNotes");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateSubnet() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/network_createSubnet.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/network_createSubnet.json")).build());
       NetworkApi api = getNetworkApi(server);
 
       Subnet.CreateSubnet createSubnet = Subnet.CreateSubnet.builder()
@@ -194,12 +194,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "POST", "/SoftLayer_Network/153001/createSubnet");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateSubnetOnNonExistingNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       Subnet.CreateSubnet createSubnet = Subnet.CreateSubnet.builder()
@@ -222,12 +222,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertNull(subnet);
          assertSent(server, "POST", "/SoftLayer_Network/153001/createSubnet");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetSubnets() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/network_subnet_get_1592631.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/network_subnet_get_1592631.json")).build());
       NetworkApi api = getNetworkApi(server);
 
       List<Subnet> subnets = api.getSubnets(153001);
@@ -241,24 +241,24 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(subnets.get(0).networkIdentifier(), "192.168.253.0");
          assertEquals(subnets.get(0).note(), "This is a test subnet from NetworkApiMockTest");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetSubnetsOnNonExistingNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       try {
          assertTrue(api.getSubnets(153001).isEmpty());
          assertSent(server, "GET", "/SoftLayer_Network/153001/getSubnets");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteSubnet() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("true"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("true").build());
       NetworkApi api = getNetworkApi(server);
 
       Subnet.DeleteSubnet deleteSubnet = Subnet.DeleteSubnet.builder()
@@ -275,12 +275,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "POST", "/SoftLayer_Network/153001/deleteSubnet");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteNonExistingSubnet() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       Subnet.DeleteSubnet deleteSubnet = Subnet.DeleteSubnet.builder()
@@ -295,12 +295,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertFalse(deletion);
          assertSent(server, "POST", "/SoftLayer_Network/153001/deleteSubnet");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEditNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("true"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("true").build());
       NetworkApi api = getNetworkApi(server);
 
       Network.EditNetwork editNetwork = Network.EditNetwork.builder()
@@ -315,12 +315,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "PUT", "/SoftLayer_Network/153001/editObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEditNullNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       Network.EditNetwork editNetwork = Network.EditNetwork.builder()
@@ -335,12 +335,12 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertFalse(edit);
          assertSent(server, "PUT", "/SoftLayer_Network/153001/editObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("true"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("true").build());
       NetworkApi api = getNetworkApi(server);
 
       boolean deletion = api.deleteNetwork(153001);
@@ -349,19 +349,19 @@ public class NetworkApiMockTest extends BaseSoftLayerMockTest {
          assertEquals(server.getRequestCount(), 1);
          assertSent(server, "DELETE", "/SoftLayer_Network/153001");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteNonExistingNetwork() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       NetworkApi api = getNetworkApi(server);
 
       try {
          assertFalse(api.deleteNetwork(153001));
          assertSent(server, "DELETE", "/SoftLayer_Network/153001");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

@@ -20,7 +20,7 @@ import static org.jclouds.aws.ec2.options.ModifySubnetAttributeOptions.Builder.m
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.internal.BaseAWSEC2ApiMockTest;
 import org.jclouds.aws.ec2.options.CreateSubnetOptions;
@@ -63,7 +63,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void createSubnetInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<CreateSubnetResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<CreateSubnetResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
               "  <requestId>7a62c49f-347e-4fc4-9331-6e8eEXAMPLE</requestId>\n" +
               "  <subnet>\n" +
               "    <subnetId>subnet-9d4a7b6c</subnetId>\n" +
@@ -74,7 +74,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
               "    <availabilityZone>us-east-1a</availabilityZone>\n" +
               "    <tagSet/>\n" +
               "  </subnet>\n" +
-              "</CreateSubnetResponse>"));
+              "</CreateSubnetResponse>").build());
 
       Subnet result = subnetApi().createSubnetInRegion(DEFAULT_REGION, "vpc-1a2b3c4d", "10.0.1.0/24");
       assertEquals(result.getVpcId(), "vpc-1a2b3c4d");
@@ -90,7 +90,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
    public void createSubnetInRegion_options() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setBody("<CreateSubnetResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
+            new MockResponse.Builder().body("<CreateSubnetResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
                     "  <requestId>7a62c49f-347e-4fc4-9331-6e8eEXAMPLE</requestId>\n" +
                     "  <subnet>\n" +
                     "    <subnetId>subnet-9d4a7b6c</subnetId>\n" +
@@ -101,7 +101,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
                     "    <availabilityZone>us-east-1a</availabilityZone>\n" +
                     "    <tagSet/>\n" +
                     "  </subnet>\n" +
-                    "</CreateSubnetResponse>"));
+                    "</CreateSubnetResponse>").build());
 
       Subnet result = subnetApi().createSubnetInRegion(DEFAULT_REGION, "vpc-1a2b3c4d", "10.0.1.0/24",
             new CreateSubnetOptions().dryRun().availabilityZone("us-east-1a"));
@@ -118,10 +118,10 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
    public void deleteSubnetInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setBody("<DeleteSubnetResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
+            new MockResponse.Builder().body("<DeleteSubnetResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
                     "  <requestId>7a62c49f-347e-4fc4-9331-6e8eEXAMPLE</requestId>\n" +
                     "  <return>true</return>\n" +
-                    "</DeleteSubnetResponse>"));
+                    "</DeleteSubnetResponse>").build());
 
       subnetApi().deleteSubnetInRegion(DEFAULT_REGION, "subnet-9d4a7b6c");
       
@@ -132,7 +132,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
    public void describeSubnetInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setBody(describeSubnetsResponse));
+            new MockResponse.Builder().body(describeSubnetsResponse).build());
 
       FluentIterable<Subnet> results = subnetApi().describeSubnetsInRegion(DEFAULT_REGION);
       Subnet result = Iterables.getOnlyElement(results);
@@ -150,7 +150,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
    public void describeSubnetInRegionWithFilter() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setBody(describeSubnetsResponse));
+            new MockResponse.Builder().body(describeSubnetsResponse).build());
 
       FluentIterable<Subnet> results = subnetApi().describeSubnetsInRegionWithFilter(DEFAULT_REGION,
             ImmutableMultimap.of("vpc-id", "vpc-1a2b3c4d", "availabilityZone", "us-east-1a"));
@@ -169,7 +169,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
    public void describeSubnetInRegionWhen404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setResponseCode(404));
+            new MockResponse.Builder().code(404).build());
 
       FluentIterable<Subnet> results = subnetApi().describeSubnetsInRegion(DEFAULT_REGION);
       assertTrue(Iterables.isEmpty(results));
@@ -181,7 +181,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
    public void describeSubnetInRegionWithFilterWhen404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setResponseCode(404));
+            new MockResponse.Builder().code(404).build());
 
       FluentIterable<Subnet> results = subnetApi().describeSubnetsInRegionWithFilter(DEFAULT_REGION,
             ImmutableMultimap.of("vpc-id", "vpc-1a2b3c4d"));
@@ -196,7 +196,7 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
       
       enqueueRegions(DEFAULT_REGION, region);
       enqueue(region,
-            new MockResponse().setResponseCode(404));
+            new MockResponse.Builder().code(404).build());
 
       FluentIterable<Subnet> results = subnetApiForRegion(region).list();
       assertTrue(Iterables.isEmpty(results));
@@ -209,10 +209,10 @@ public class AWSSubnetApiMockTest extends BaseAWSEC2ApiMockTest {
       String region = "us-west-2";
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-         new MockResponse().setBody("<ModifySubnetAttributeResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
+         new MockResponse.Builder().body("<ModifySubnetAttributeResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-09-15/\">\n" +
             "  <requestId>7a62c49f-347e-4fc4-9331-6e8eEXAMPLE</requestId>\n" +
             "  <return>true</return>\n" +
-            "</ModifySubnetAttributeResponse>"));
+            "</ModifySubnetAttributeResponse>").build());
 
       final boolean result =
          subnetApiForRegion(DEFAULT_REGION).modifySubnetAttribute(DEFAULT_REGION, "subnet-9d4a7b6c", mapPublicIpOnLaunch(true));

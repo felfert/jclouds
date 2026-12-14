@@ -70,7 +70,7 @@ public class VirtualMachineScaleSetApiMockTest extends BaseAzureComputeApiMockTe
    private final String vmssname = "jclouds-vmssname";
 
    public void testGet() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualmachinescalesetget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/virtualmachinescalesetget.json").newBuilder().code(200).build());
       final VirtualMachineScaleSetApi vmssAPI = api.getVirtualMachineScaleSetApi(resourcegroup);
       assertEquals(vmssAPI.get(vmssname).name(), vmssname);
       assertSent(server,
@@ -80,7 +80,7 @@ public class VirtualMachineScaleSetApiMockTest extends BaseAzureComputeApiMockTe
    }
 
    public void testGetWhen404() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualmachinescalesetgetwhen404.json").setResponseCode(404));
+      server.enqueue(jsonResponse("/virtualmachinescalesetgetwhen404.json").newBuilder().code(404).build());
       final VirtualMachineScaleSetApi vmssAPI = api.getVirtualMachineScaleSetApi(resourcegroup);
       VirtualMachineScaleSet vmss = vmssAPI.get(vmssname + 1);
       assertSent(server,
@@ -94,7 +94,7 @@ public class VirtualMachineScaleSetApiMockTest extends BaseAzureComputeApiMockTe
    public void testCreateOrUpdate() throws InterruptedException {
       server.enqueue(
               jsonResponse(
-                      "/virtualmachinescalesetresponsecreateorupdate.json").setResponseCode(200));
+                      "/virtualmachinescalesetresponsecreateorupdate.json").newBuilder().code(200).build());
       final VirtualMachineScaleSetApi vmssAPI = api.getVirtualMachineScaleSetApi(resourcegroup);
       VirtualMachineScaleSet vmss = CreateOrUpdateVMSS(vmssAPI);
 
@@ -400,7 +400,7 @@ public class VirtualMachineScaleSetApiMockTest extends BaseAzureComputeApiMockTe
    }
 
    public void testList() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualmachinescalesetlist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/virtualmachinescalesetlist.json").newBuilder().code(200).build());
       final VirtualMachineScaleSetApi vmssAPI = api.getVirtualMachineScaleSetApi(resourcegroup);
       assertEquals(vmssAPI.list().size(), 1);
       assertSent(server,
@@ -412,7 +412,7 @@ public class VirtualMachineScaleSetApiMockTest extends BaseAzureComputeApiMockTe
 
    public void testListWhen404() throws InterruptedException {
       server.enqueue(
-              jsonResponse("/virtualmachinescalesetlistwhen404.json").setResponseCode(404));
+              jsonResponse("/virtualmachinescalesetlistwhen404.json").newBuilder().code(404).build());
       final VirtualMachineScaleSetApi vmssAPI = api.getVirtualMachineScaleSetApi(
               resourcegroup + "1");
       List<VirtualMachineScaleSet> vmssList = vmssAPI.list();
@@ -426,7 +426,7 @@ public class VirtualMachineScaleSetApiMockTest extends BaseAzureComputeApiMockTe
 
 
    public void testDeleteWhen404() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualmachinescalesetlist.json").setResponseCode(404));
+      server.enqueue(jsonResponse("/virtualmachinescalesetlist.json").newBuilder().code(404).build());
       final VirtualMachineScaleSetApi vmssAPI = api.getVirtualMachineScaleSetApi(resourcegroup);
       assertNull(vmssAPI.delete(vmssname));
       assertSent(server,

@@ -24,8 +24,8 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.Nic;
@@ -39,7 +39,7 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/nic/nic.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/nic/nic.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -54,14 +54,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(nic.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExistingNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -74,14 +74,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertNull(nic);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/nic/nics.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/nic/nics.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -91,14 +91,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(nics);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testCreateNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/nic/nic-create.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/nic/nic-create.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -128,14 +128,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
 
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testUpdateNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/nic/nic-update.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/nic/nic-update.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -161,14 +161,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "request-id");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testSetInternetAccess() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/nic/nic-internetaccess.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/nic/nic-internetaccess.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -188,14 +188,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "request-id");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/nic/nic-delete.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/nic/nic-delete.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -210,14 +210,14 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteNonExistingNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       NicApi api = pbApi.nicApi();
@@ -230,7 +230,7 @@ public class NicApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 

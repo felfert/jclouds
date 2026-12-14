@@ -31,9 +31,9 @@ import java.nio.file.Files;
 
 import jakarta.ws.rs.core.HttpHeaders;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.docker.DockerApi;
 import org.jclouds.docker.config.DockerParserModule;
@@ -61,41 +61,41 @@ import com.google.common.collect.ImmutableList;
 public class MiscApiMockTest extends BaseDockerMockTest {
 
    public void testGetVersion() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/version.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/version.json")).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString()).getMiscApi();
       try {
          assertEquals(api.getVersion(), new VersionParseTest().expected());
          assertSent(server, "GET", "/version");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetInfo() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/info.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/info.json")).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString()).getMiscApi();
       try {
          assertEquals(api.getInfo(), new InfoParseTest().expected());
          assertSent(server, "GET", "/info");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testBuildContainer() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString()).getMiscApi();
       try {
          api.build(tarredDockerfile());
          RecordedRequest request = assertSent(server, "POST", "/build");
          assertDockerBuildHttpHeaders(request);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testBuildContainerUsingPayload() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(200));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(200).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString()).getMiscApi();
       File file = Files.createTempFile("docker", "tmp").toFile();
       FileInputStream data = new FileInputStream(file);
@@ -106,13 +106,13 @@ public class MiscApiMockTest extends BaseDockerMockTest {
          RecordedRequest request = assertSent(server, "POST", "/build");
          assertDockerBuildHttpHeaders(request);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
 
    public void testExecCreate() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/exec.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/exec.json")).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString(), new DockerParserModule()).getMiscApi();
       try {
          final String containerId = "a40d212a0a379de00426a1da2a8fd3fd20d5f74fd7c2dd42f6c93a6b1b0e6974";
@@ -123,12 +123,12 @@ public class MiscApiMockTest extends BaseDockerMockTest {
          assertEquals(api.execCreate(containerId, execParams), expectedExec);
          assertSent(server, "POST", "/containers/" + containerId + "/exec");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testExecStart() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/exec.start")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/exec.start")).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString(), new DockerParserModule()).getMiscApi();
       DockerInputStream dis = null;
       try {
@@ -152,12 +152,12 @@ public class MiscApiMockTest extends BaseDockerMockTest {
          if (dis != null) {
             dis.close();
          }
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testExecInspect() throws IOException, InterruptedException {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/execInspect.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/execInspect.json")).build());
       MiscApi api = api(DockerApi.class, server.url("/").toString(), new DockerParserModule()).getMiscApi();
       final String expectedExecId = "fda1cf8064863fc0667c691c69793fdb7d0bd4a1fabb8250536abe5203e4208a";
       ExecInspect execInspect = api.execInspect(expectedExecId);
@@ -175,8 +175,8 @@ public class MiscApiMockTest extends BaseDockerMockTest {
     * @param request
     */
    private void assertDockerBuildHttpHeaders(RecordedRequest request) {
-      assertThat(request.getHeader("Connection")).isEqualTo("close");
-      assertThat(request.getHeader(HttpHeaders.CONTENT_TYPE)).isEqualTo("application/tar");
+      assertThat(request.getHeaders().get("Connection")).isEqualTo("close");
+      assertThat(request.getHeaders().get(HttpHeaders.CONTENT_TYPE)).isEqualTo("application/tar");
    }
 
 }

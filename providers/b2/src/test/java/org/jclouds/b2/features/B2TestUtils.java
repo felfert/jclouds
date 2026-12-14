@@ -23,8 +23,8 @@ import java.net.URL;
 import java.util.Set;
 import java.util.Properties;
 
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -84,7 +84,7 @@ final class B2TestUtils {
     */
    static void assertRequest(RecordedRequest request, String method, String path) {
       assertThat(request.getMethod()).isEqualTo(method);
-      assertThat(request.getPath()).isEqualTo(path);
+      assertThat(request.getTarget()).isEqualTo(path);
    }
 
    /**
@@ -105,7 +105,7 @@ final class B2TestUtils {
       JsonParser parser = new JsonParser();
       JsonElement requestJson;
       try {
-         requestJson = parser.parse(request.getBody().readUtf8());
+         requestJson = parser.parse(request.getBody().utf8());
       } catch (Exception e) {
          throw Throwables.propagate(e);
       }
