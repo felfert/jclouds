@@ -20,8 +20,8 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.softlayer.SoftLayerApi;
 import org.jclouds.softlayer.internal.BaseSoftLayerMockTest;
@@ -37,46 +37,46 @@ import org.testng.annotations.Test;
 public class VirtualGuestBlockDeviceTemplateGroupApiMockTest extends BaseSoftLayerMockTest {
 
    public void testListPublicImages() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/virtual_guest_block_device_template_group_get_public_images.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/virtual_guest_block_device_template_group_get_public_images.json")).build());
       VirtualGuestBlockDeviceTemplateGroupApi api = getVirtualGuestBlockDeviceTemplateGroupApi(server);
       try {
          assertEquals(api.getPublicImages(), new PublicImagesParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest_Block_Device_Template_Group/getPublicImages?objectMask=children.blockDevices.diskImage.softwareReferences.softwareDescription");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testEmptyListImages() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestBlockDeviceTemplateGroupApi api = getVirtualGuestBlockDeviceTemplateGroupApi(server);
       try {
          assertTrue(api.getPublicImages().isEmpty());
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest_Block_Device_Template_Group/getPublicImages?objectMask=children.blockDevices.diskImage.softwareReferences.softwareDescription");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetObject() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/virtual_guest_block_device_template_group_get.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/virtual_guest_block_device_template_group_get.json")).build());
       VirtualGuestBlockDeviceTemplateGroupApi api = getVirtualGuestBlockDeviceTemplateGroupApi(server);
       try {
          assertEquals(api.getObject("3001812"), new VirtualGuestBlockDeviceTemplateGroupParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest_Block_Device_Template_Group/3001812/getObject?objectMask=children.blockDevices.diskImage.softwareReferences.softwareDescription");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetNullObject() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       VirtualGuestBlockDeviceTemplateGroupApi api = getVirtualGuestBlockDeviceTemplateGroupApi(server);
       try {
          assertNull(api.getObject("3001812"));
          assertSent(server, "GET", "/SoftLayer_Virtual_Guest_Block_Device_Template_Group/3001812/getObject?objectMask=children.blockDevices.diskImage.softwareReferences.softwareDescription");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

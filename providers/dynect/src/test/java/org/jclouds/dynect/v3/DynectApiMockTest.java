@@ -24,8 +24,8 @@ import java.io.IOException;
 import java.util.Properties;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -61,8 +61,8 @@ public class DynectApiMockTest {
    @Test(expectedExceptions = JobStillRunningException.class, expectedExceptionsMessageRegExp = "This session already has a job running")
    public void test200OnFailureThrowsExceptionWithoutRetryWhenJobRunning() throws IOException, InterruptedException {
       MockWebServer server = new MockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(OK.getStatusCode()).setBody(session));
-      server.enqueue(new MockResponse().setResponseCode(OK.getStatusCode()).setBody(running));
+      server.enqueue(new MockResponse.Builder().code(OK.getStatusCode()).body(session).build());
+      server.enqueue(new MockResponse.Builder().code(OK.getStatusCode()).body(running).build());
       server.start();
 
       DynECTApi api = mockDynectApi(server.url("/").toString());
@@ -70,7 +70,7 @@ public class DynectApiMockTest {
       try {
          api.getZoneApi().list();
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -80,8 +80,8 @@ public class DynectApiMockTest {
    public void test200OnFailureThrowsExceptionWithoutRetryWhenOperationBlocked() throws IOException,
          InterruptedException {
       MockWebServer server = new MockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(OK.getStatusCode()).setBody(session));
-      server.enqueue(new MockResponse().setResponseCode(OK.getStatusCode()).setBody(taskBlocking));
+      server.enqueue(new MockResponse.Builder().code(OK.getStatusCode()).body(session).build());
+      server.enqueue(new MockResponse.Builder().code(OK.getStatusCode()).body(taskBlocking).build());
       server.start();
 
       DynECTApi api = mockDynectApi(server.url("/").toString());
@@ -89,7 +89,7 @@ public class DynectApiMockTest {
       try {
          api.getZoneApi().list();
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -98,8 +98,8 @@ public class DynectApiMockTest {
    @Test(expectedExceptions = TargetExistsException.class, expectedExceptionsMessageRegExp = "Name already exists")
    public void test200OnFailureThrowsExceptionWithoutRetryOnNameExists() throws IOException, InterruptedException {
       MockWebServer server = new MockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(OK.getStatusCode()).setBody(session));
-      server.enqueue(new MockResponse().setResponseCode(OK.getStatusCode()).setBody(targetExists));
+      server.enqueue(new MockResponse.Builder().code(OK.getStatusCode()).body(session).build());
+      server.enqueue(new MockResponse.Builder().code(OK.getStatusCode()).body(targetExists).build());
       server.start();
 
       DynECTApi api = mockDynectApi(server.url("/").toString());
@@ -107,7 +107,7 @@ public class DynectApiMockTest {
       try {
          api.getZoneApi().list();
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

@@ -26,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.domain.IdReference;
 import org.jclouds.azurecompute.arm.domain.IpConfiguration;
@@ -64,7 +64,7 @@ public class NetworkInterfaceCardApiMockTest extends BaseAzureComputeApiMockTest
    }
 
    public void getNetworkInterfaceCardEmpty() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final NetworkInterfaceCardApi nicApi = api.getNetworkInterfaceCardApi(resourcegroup);
 
@@ -112,7 +112,7 @@ public class NetworkInterfaceCardApiMockTest extends BaseAzureComputeApiMockTest
    }
 
    public void listAllNetworkInterfaceCardsInSubscriptionEmpty() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final NetworkInterfaceCardApi nicApi = api.getNetworkInterfaceCardApi(null);
 
@@ -124,7 +124,7 @@ public class NetworkInterfaceCardApiMockTest extends BaseAzureComputeApiMockTest
    }
 
    public void listNetworkInterfaceCardsEmpty() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final NetworkInterfaceCardApi nicApi = api.getNetworkInterfaceCardApi(resourcegroup);
 
@@ -138,7 +138,7 @@ public class NetworkInterfaceCardApiMockTest extends BaseAzureComputeApiMockTest
 
    public void createNetworkInterfaceCard() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/createnetworkinterfacecard.json").setStatus("HTTP/1.1 201 Created"));
+      server.enqueue(jsonResponse("/createnetworkinterfacecard.json").newBuilder().status("HTTP/1.1 201 Created").build());
 
       final NetworkInterfaceCardApi nicApi = api.getNetworkInterfaceCardApi(resourcegroup);
 

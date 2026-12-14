@@ -25,7 +25,7 @@ import static org.testng.Assert.assertTrue;
 import java.util.Map;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.internal.BaseAWSEC2ApiMockTest;
 import org.jclouds.ec2.domain.Image;
@@ -67,7 +67,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeImagesInRegion_404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       Set<? extends Image> result = amiApi().describeImagesInRegion(DEFAULT_REGION);
 
@@ -79,7 +79,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void createImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<CreateImageResponse><ImageId>ami-246f8d4d</ImageId></CreateImageResponse>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<CreateImageResponse><ImageId>ami-246f8d4d</ImageId></CreateImageResponse>").build());
 
       String result = amiApi().createImageInRegion(DEFAULT_REGION, "name", "instanceId");
       assertEquals(result, "ami-246f8d4d");
@@ -91,7 +91,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
    public void createImageInRegion_options() throws Exception {
       enqueueRegions(DEFAULT_REGION);
       enqueue(DEFAULT_REGION,
-            new MockResponse().setBody("<CreateImageResponse><ImageId>ami-246f8d4d</ImageId></CreateImageResponse>"));
+            new MockResponse.Builder().body("<CreateImageResponse><ImageId>ami-246f8d4d</ImageId></CreateImageResponse>").build());
 
       String result = amiApi().createImageInRegion(DEFAULT_REGION, "name", "instanceId",
             new CreateImageOptions().withDescription("description").noReboot());
@@ -103,7 +103,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void registerImageFromManifestInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>").build());
 
       String result = amiApi().registerImageFromManifestInRegion(DEFAULT_REGION, "name", "pathToManifest");
       assertEquals(result, "ami-246f8d4d");
@@ -114,7 +114,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void registerImageFromManifestInRegion_options() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>").build());
 
       String result = amiApi().registerImageFromManifestInRegion(DEFAULT_REGION, "name", "pathToManifest",
             new RegisterImageOptions().withDescription("description"));
@@ -126,8 +126,8 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void registerUnixImageBackedByEbsInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse()
-            .setBody("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder()
+            .body("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>").build());
 
       String result = amiApi().registerUnixImageBackedByEbsInRegion(DEFAULT_REGION, "imageName", "snapshotId");
       assertEquals(result, "ami-246f8d4d");
@@ -138,7 +138,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void registerUnixImageBackedByEbsInRegion_options() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>"));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body("<RegisterImageResponse><ImageId>ami-246f8d4d</ImageId></RegisterImageResponse>").build());
 
       String result = amiApi().registerUnixImageBackedByEbsInRegion(DEFAULT_REGION, "imageName", "snapshotId",
             new RegisterImageBackedByEbsOptions().withDescription("description")
@@ -152,7 +152,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deregisterImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       amiApi().deregisterImageInRegion(DEFAULT_REGION, "ami-246f8d4d");
 
@@ -187,7 +187,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void addLaunchPermissionsToImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       amiApi().addLaunchPermissionsToImageInRegion(DEFAULT_REGION, ImmutableList.of("bob", "sue"),
             ImmutableList.of("all"), "imageId");
@@ -198,7 +198,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void removeLaunchPermissionsFromImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       amiApi().removeLaunchPermissionsFromImageInRegion(DEFAULT_REGION, ImmutableList.of("bob", "sue"),
             ImmutableList.of("all"), "imageId");
@@ -209,7 +209,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void resetLaunchPermissionsOnImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       amiApi().resetLaunchPermissionsOnImageInRegion(DEFAULT_REGION, "imageId");
 
@@ -231,7 +231,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void addProductCodesToImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       amiApi().addProductCodesToImageInRegion(DEFAULT_REGION, ImmutableList.of("code1", "code2"), "imageId");
 
@@ -241,7 +241,7 @@ public class AWSAMIApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void removeProductCodesFromImageInRegion() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse());
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
       amiApi().removeProductCodesFromImageInRegion(DEFAULT_REGION, ImmutableList.of("code1", "code2"), "imageId");
 

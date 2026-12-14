@@ -22,9 +22,9 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.openstack.keystone.v2_0.KeystoneApi;
 import org.jclouds.openstack.keystone.v2_0.domain.Role;
@@ -48,10 +48,10 @@ public class RoleAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
 
    public void listRoles() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/role_list_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/role_list_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -68,16 +68,16 @@ public class RoleAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          assertEquals(roles.toSet(), expectedRoles);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void createRole() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(
-            stringFromResource("/role_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(
+            stringFromResource("/role_create_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -92,18 +92,18 @@ public class RoleAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          assertExtensions(server);
          RecordedRequest createRoleRequest = server.takeRequest();
          assertEquals(createRoleRequest.getRequestLine(), "POST /OS-KSADM/roles HTTP/1.1");
-         assertEquals(createRoleRequest.getBody().readUtf8(), "{\"role\":{\"name\":\"jclouds-role\"}}");
+         assertEquals(createRoleRequest.getBody().utf8(), "{\"role\":{\"name\":\"jclouds-role\"}}");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void getRole() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/role_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/role_create_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -122,15 +122,15 @@ public class RoleAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          assertEquals(role.getId(), "r1000");
          assertEquals(role.getName(), "jclouds-role");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void deleteRole() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -144,7 +144,7 @@ public class RoleAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> {
          RecordedRequest updateRoleRequest = server.takeRequest();
          assertEquals(updateRoleRequest.getRequestLine(), "DELETE /OS-KSADM/roles/r1000 HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

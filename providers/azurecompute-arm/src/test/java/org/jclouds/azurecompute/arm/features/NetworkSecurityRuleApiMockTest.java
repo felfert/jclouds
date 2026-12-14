@@ -60,7 +60,7 @@ public class NetworkSecurityRuleApiMockTest extends BaseAzureComputeApiMockTest 
    public void createNetworkSecurityRule() throws InterruptedException {
       NetworkSecurityRule rule = createRule();
 
-      server.enqueue(jsonResponse("/networksecurityrulecreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecurityrulecreate.json").newBuilder().code(200).build());
       final NetworkSecurityRuleApi ruleApi = api.getNetworkSecurityRuleApi(resourcegroup, DEFAULT_NSG_NAME);
 
       String path = String.format("/subscriptions/%s/resourcegroups/%s/providers/Microsoft.Network/networkSecurityGroups/%s/securityRules/%s?%s", subscriptionid, resourcegroup, DEFAULT_NSG_NAME, rule.name(), apiVersion);
@@ -76,7 +76,7 @@ public class NetworkSecurityRuleApiMockTest extends BaseAzureComputeApiMockTest 
    public void getNetworkSecurityRule() throws InterruptedException {
       NetworkSecurityRule rule = createRule();
 
-      server.enqueue(jsonResponse("/networksecurityruleget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecurityruleget.json").newBuilder().code(200).build());
       final NetworkSecurityRuleApi ruleApi = api.getNetworkSecurityRuleApi(resourcegroup, DEFAULT_NSG_NAME);
 
       String path = String.format("/subscriptions/%s/resourcegroups/%s/providers/Microsoft.Network/networkSecurityGroups/%s/securityRules/%s?%s", subscriptionid, resourcegroup, DEFAULT_NSG_NAME, rule.name(), apiVersion);
@@ -100,7 +100,7 @@ public class NetworkSecurityRuleApiMockTest extends BaseAzureComputeApiMockTest 
    }
 
    public void getNetworkSecurityDefaultRule() throws InterruptedException {
-      server.enqueue(jsonResponse("/networksecurityrulegetdefault.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecurityrulegetdefault.json").newBuilder().code(200).build());
       final NetworkSecurityRuleApi ruleApi = api.getNetworkSecurityRuleApi(resourcegroup, DEFAULT_NSG_NAME);
       String ruleName = "AllowVnetInBound";
 
@@ -126,7 +126,7 @@ public class NetworkSecurityRuleApiMockTest extends BaseAzureComputeApiMockTest 
    }
 
    public void listNetworkSecurityRules() throws InterruptedException {
-      server.enqueue(jsonResponse("/networksecurityrulelist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecurityrulelist.json").newBuilder().code(200).build());
 
       final NetworkSecurityRuleApi ruleApi = api.getNetworkSecurityRuleApi(resourcegroup, DEFAULT_NSG_NAME);
 
@@ -151,7 +151,7 @@ public class NetworkSecurityRuleApiMockTest extends BaseAzureComputeApiMockTest 
    }
 
    public void listNetworkSecurityDefaultRules() throws InterruptedException {
-      server.enqueue(jsonResponse("/networksecurityrulelistdefault.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/networksecurityrulelistdefault.json").newBuilder().code(200).build());
 
       final NetworkSecurityRuleApi ruleApi = api.getNetworkSecurityRuleApi(resourcegroup, DEFAULT_NSG_NAME);
 

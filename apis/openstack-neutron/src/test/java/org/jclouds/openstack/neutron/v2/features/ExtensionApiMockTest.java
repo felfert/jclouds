@@ -21,8 +21,8 @@ import static org.testng.Assert.assertNotNull;
 
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.neutron.v2.NeutronApi;
 import org.jclouds.openstack.neutron.v2.internal.BaseNeutronApiMockTest;
@@ -39,9 +39,9 @@ public class ExtensionApiMockTest extends BaseNeutronApiMockTest {
 
    public void testListExtensions() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse()
-         .setResponseCode(200).setBody(stringFromResource("/extension_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder()
+         .code(200).body(stringFromResource("/extension_list.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -62,15 +62,15 @@ public class ExtensionApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(extensions);
          assertEquals(extensions.size(), 15);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetExtensionByAlias() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse()
-         .setResponseCode(200).setBody(stringFromResource("/extension_details.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder()
+         .code(200).body(stringFromResource("/extension_details.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -90,7 +90,7 @@ public class ExtensionApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(routerExtension);
          assertEquals(routerExtension.getName(), "Neutron L3 Router");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

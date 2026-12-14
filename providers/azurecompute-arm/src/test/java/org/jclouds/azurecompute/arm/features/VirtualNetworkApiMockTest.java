@@ -119,7 +119,7 @@ public class VirtualNetworkApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createVirtualNetwork() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/createvirtualnetwork.json").setStatus("HTTP/1.1 201 Created"));
+      server.enqueue(jsonResponse("/createvirtualnetwork.json").newBuilder().status("HTTP/1.1 201 Created").build());
 
       final VirtualNetworkApi vnApi = api.getVirtualNetworkApi(resourcegroup);
 

@@ -45,7 +45,7 @@ public class VirtualNetworkGatewayConnectionApiMockTest extends BaseAzureCompute
    private static final String VG_ID = "/subscriptions/SUBSCRIPTIONID/resourceGroups/rg-virtualnetworkgatewayconnectionapilivetest-nacx/providers/Microsoft.Network/virtualNetworkGateways/jclouds-827-vgw";
 
    public void createOrUpdateVirtualNetworkGateway() throws InterruptedException {
-      server.enqueue(jsonResponse("/connectioncreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/connectioncreate.json").newBuilder().code(200).build());
       VirtualNetworkGatewayConnectionApi connapi = api.getVirtualNetworkGatewayConnectionApi(resourcegroup);
 
       VirtualNetworkGatewayConnectionProperties props = VirtualNetworkGatewayConnectionProperties
@@ -66,7 +66,7 @@ public class VirtualNetworkGatewayConnectionApiMockTest extends BaseAzureCompute
    }
 
    public void getVirtualNetworkGateway() throws InterruptedException {
-      server.enqueue(jsonResponse("/connectionget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/connectionget.json").newBuilder().code(200).build());
       VirtualNetworkGatewayConnectionApi connapi = api.getVirtualNetworkGatewayConnectionApi(resourcegroup);
 
       VirtualNetworkGatewayConnection conn = connapi.get(name);
@@ -94,7 +94,7 @@ public class VirtualNetworkGatewayConnectionApiMockTest extends BaseAzureCompute
    }
 
    public void listVirtualNetworkGateways() throws InterruptedException {
-      server.enqueue(jsonResponse("/connectionlist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/connectionlist.json").newBuilder().code(200).build());
       VirtualNetworkGatewayConnectionApi connapi = api.getVirtualNetworkGatewayConnectionApi(resourcegroup);
 
       List<VirtualNetworkGatewayConnection> conns = connapi.list();

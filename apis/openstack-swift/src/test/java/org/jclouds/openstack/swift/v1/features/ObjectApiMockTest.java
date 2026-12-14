@@ -43,9 +43,9 @@ import java.util.Map.Entry;
 import java.util.Properties;
 
 import okhttp3.Headers;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.blobstore.KeyNotFoundException;
 import org.jclouds.date.internal.SimpleDateFormatDateService;
@@ -100,10 +100,10 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
 
    public void testList() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(containerResponse()
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(containerResponse().newBuilder()
             .addHeader(CONTAINER_READ, CONTAINER_ACL_ANYBODY_READ)
-            .setBody(stringFromResource("/object_list.json"))));
+            .body(stringFromResource("/object_list.json")).build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -121,16 +121,16 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "GET", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer?format=json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListWithOptions() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(containerResponse()
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(containerResponse().newBuilder()
             .addHeader(CONTAINER_READ, CONTAINER_ACL_ANYBODY_READ)
-            .setBody(stringFromResource("/object_list.json"))));
+            .body(stringFromResource("/object_list.json")).build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -143,14 +143,14 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "GET", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer?format=json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListOptions() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(containerResponse().setBody(stringFromResource("/object_list.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(containerResponse().newBuilder().body(stringFromResource("/object_list.json")).build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -161,17 +161,17 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "GET", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer?format=json&marker=test");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreate() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse()
-            .setResponseCode(201)
-            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b"))
-            .addHeader("Expires", "1406243553"));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder()
+            .code(201)
+            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b").build()).newBuilder()
+            .addHeader("Expires", "1406243553").build());
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -184,20 +184,20 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          RecordedRequest replace = server.takeRequest();
          assertRequest(replace, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject");
 
-         assertEquals(replace.getBody().readUtf8(), "swifty");
+         assertEquals(replace.getBody().utf8(), "swifty");
          for (Entry<String, String> entry : metadata.entrySet()) {
-            assertEquals(replace.getHeader(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
+            assertEquals(replace.getHeaders().get(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
          }
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateWithSpacesAndSpecialCharacters() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b")));
+            new MockResponse.Builder().code(201).addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b").build()));
 
       final String containerName = "container # ! special";
       final String objectName = "object # ! special";
@@ -213,23 +213,23 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          RecordedRequest replace = server.takeRequest();
          assertRequest(replace, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/container%20%23%20%21%20special/object%20%23%20%21%20special");
 
-         assertEquals(replace.getBody().readUtf8(), "swifty");
+         assertEquals(replace.getBody().utf8(), "swifty");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateWith408Retry() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(408))); // 1
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(408))); // 2
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(408))); // 3
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(408).build())); // 1
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(408).build())); // 2
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(408).build())); // 3
 
       // Finally success
-      server.enqueue(addCommonHeaders(new MockResponse()
-            .setResponseCode(201)
-            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder()
+            .code(201)
+            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b").build()));
 
       try {
          Properties overrides = new Properties();
@@ -246,12 +246,12 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          // This should take a while.
          assertRequest(replace, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject");
 
-         assertEquals(replace.getBody().readUtf8(), "swifty");
+         assertEquals(replace.getBody().utf8(), "swifty");
          for (Entry<String, String> entry : metadata.entrySet()) {
-            assertEquals(replace.getHeader(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
+            assertEquals(replace.getHeaders().get(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
          }
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -259,30 +259,30 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
       // TODO: requires upgrade to okhttp mockwebserver 3.6
 
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
 
       // PUT 1 - establishes auth tokens
       // Respond to request
       // This part will work in mockwebserver 3.6+
-      // server.enqueue(new MockResponse().setResponseCode(100).setStatus("Continue"));
+      // server.enqueue(new MockResponse.Builder().code(100).status("Continue").build());
 
       // Finish request
-      server.enqueue(addCommonHeaders(new MockResponse()
-            .setResponseCode(201)
-            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder()
+            .code(201)
+            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b").build()));
 
       // PUT 2
       // Respond to request
-      // server.enqueue(new MockResponse().setStatus("HTTP/1.1 100 Continue").clearHeaders());
+      // server.enqueue(new MockResponse.Builder().status("HTTP/1.1 100 Continue").clearHeaders().build());
       // token expired!
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(401).setBody("401 Unauthorized")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(401).body("401 Unauthorized").build()));
       // re-auth
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access2.json")).build()));
 
       // Finally success
-      server.enqueue(addCommonHeaders(new MockResponse()
-            .setResponseCode(201)
-            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder()
+            .code(201)
+            .addHeader("ETag", "d9f5eb4bba4e2f2f046e54611bc8196b").build()));
 
       try {
          Properties overrides = new Properties();
@@ -322,18 +322,18 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertRequest(replace, "PUT", "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject2");
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    /** upper-cases first char, and lower-cases rest!! **/
    public void testGetWithoutKnowingServerMessesWithMetadataKeyCaseFormat() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(objectResponse()
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(objectResponse().newBuilder()
             // note silly casing
             .addHeader(OBJECT_METADATA_PREFIX + "Apiname", "swift")
-            .addHeader(OBJECT_METADATA_PREFIX.toLowerCase() + "apiversion", "v1.1")));
+            .addHeader(OBJECT_METADATA_PREFIX.toLowerCase() + "apiversion", "v1.1").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -358,17 +358,17 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertRequest(server.takeRequest(), "HEAD",
                "/v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGet() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(objectResponse()
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(objectResponse().newBuilder()
             // note silly casing
             .addHeader(OBJECT_METADATA_PREFIX + "Apiname", "swift")
-            .addHeader(OBJECT_METADATA_PREFIX + "Apiversion", "v1.1")));
+            .addHeader(OBJECT_METADATA_PREFIX + "Apiversion", "v1.1").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -393,14 +393,14 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(get.getRequestLine(),
                "GET /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test(expectedExceptions = HttpResponseException.class, timeOut = 20000)
    public void testCreateWithTimeout() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       // Typically we would enqueue a response for the put. However, in this case, test the timeout by not providing one.
 
       try {
@@ -417,11 +417,11 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          fail("testReplaceTimeout test should have failed with an HttpResponseException.");
       } finally {
          try {
-            server.shutdown();
-         } catch (IOException e) {
-            // MockWebServer 2.1.0 introduces an active wait for its executor termination.
-            // That active wait is a hardcoded value and throws an IOE if the executor has not
-            // terminated in that timeout. It is safe to ignore this exception as the functionality
+            server.close();
+         } catch (AssertionError e) {
+            // MockWebServer waits for its executor termination with a hardcoded timeout
+            // and throws an AssertionError if the executor has not terminated in that
+            // timeout. It is safe to ignore this exception as the functionality
             // has been properly verified.
          }
       }
@@ -429,10 +429,10 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
 
    public void testUpdateMetadata() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(objectResponse()
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(objectResponse().newBuilder()
             .addHeader(OBJECT_METADATA_PREFIX + "ApiName", "swift")
-            .addHeader(OBJECT_METADATA_PREFIX + "ApiVersion", "v1.1")));
+            .addHeader(OBJECT_METADATA_PREFIX + "ApiVersion", "v1.1").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -444,19 +444,19 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(replaceRequest.getRequestLine(),
                "POST /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject HTTP/1.1");
          for (Entry<String, String> entry : metadata.entrySet()) {
-            assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
+            assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
          }
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateMetadataContentType() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(objectResponse()
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(objectResponse().newBuilder()
             .addHeader(OBJECT_METADATA_PREFIX + "ApiName", "swift")
-            .addHeader(OBJECT_METADATA_PREFIX + "ApiVersion", "v1.1")));
+            .addHeader(OBJECT_METADATA_PREFIX + "ApiVersion", "v1.1").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -465,22 +465,22 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(server.getRequestCount(), 2);
          assertEquals(server.takeRequest().getRequestLine(), "POST /tokens HTTP/1.1");
          RecordedRequest replaceRequest = server.takeRequest();
-         assertEquals(replaceRequest.getHeader("Content-Type"), "", "updateMetadata should send an empty content-type header, but sent "
-               + replaceRequest.getHeader("Content-Type"));
+         assertEquals(replaceRequest.getHeaders().get("Content-Type"), "", "updateMetadata should send an empty content-type header, but sent "
+               + replaceRequest.getHeaders().get("Content-Type"));
 
          assertEquals(replaceRequest.getRequestLine(),
                "POST /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject HTTP/1.1");
          for (Entry<String, String> entry : metadata.entrySet()) {
-            assertEquals(replaceRequest.getHeader(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
+            assertEquals(replaceRequest.getHeaders().get(OBJECT_METADATA_PREFIX + entry.getKey().toLowerCase()), entry.getValue());
          }
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteMetadata() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(objectResponse()));
 
       try {
@@ -493,17 +493,17 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(deleteRequest.getRequestLine(),
                "POST /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject HTTP/1.1");
          for (String key : metadata.keySet()) {
-            assertEquals(deleteRequest.getHeader(OBJECT_REMOVE_METADATA_PREFIX + key.toLowerCase()), "ignored");
+            assertEquals(deleteRequest.getHeaders().get(OBJECT_REMOVE_METADATA_PREFIX + key.toLowerCase()), "ignored");
          }
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDelete() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -515,14 +515,14 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(deleteRequest.getRequestLine(),
                "DELETE /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testAlreadyDeleted() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404).build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -534,15 +534,15 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(deleteRequest.getRequestLine(),
                "DELETE /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/myContainer/myObject HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCopyObject() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201)
-            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201)
+            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt").build()));
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
          api.getObjectApi("DFW", "foo").copy("bar.txt", "bar", "foo.txt");
@@ -554,15 +554,15 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(copyRequest.getRequestLine(),
                "PUT /v1/MossoCloudFS_5bcf396e-39dd-45ff-93a1-712b9aba90a9/foo/bar.txt HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCopyObjectConditional() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201)
-            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201)
+            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt").build()));
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
          api.getObjectApi("DFW", "foo").copy("bar.txt", "bar", "foo.txt", new CopyOptions().ifMatch("fakeetag"));
@@ -578,31 +578,31 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(requestHeaders.get("If-Match"), "fakeetag");
          assertEquals(requestHeaders.get(SwiftHeaders.OBJECT_COPY_FROM), "/bar/foo.txt");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test(expectedExceptions = KeyNotFoundException.class)
    public void testCopyObjectFail() throws InterruptedException, IOException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)
-            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bogus/foo.txt")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404)
+            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bogus/foo.txt").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
          // the following line will throw the KeyNotFoundException
          api.getObjectApi("DFW", "foo").copy("bar.txt", "bogus", "foo.txt");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCopyObjectWithMetadata() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201)
-            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201)
+            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -622,16 +622,16 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(requestHeaders.get("Content-Disposition"), "attachment; filename=\"fname.ext\"");
          assertEquals(requestHeaders.get(SwiftHeaders.OBJECT_COPY_FROM), "/bar/foo.txt");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test(expectedExceptions = KeyNotFoundException.class)
    public void testCopyObjectWithMetadataFail() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(404)
-            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt")));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(404)
+            .addHeader(SwiftHeaders.OBJECT_COPY_FROM, "/bar/foo.txt").build()));
 
       try {
          SwiftApi api = api(server.url("/").toString(), "openstack-swift");
@@ -639,22 +639,22 @@ public class ObjectApiMockTest extends BaseOpenStackMockTest<SwiftApi> {
                .copy("bar.txt", "bar", "foo.txt", ImmutableMap.of("someUserHeader", "someUserMetadataValue"),
                      ImmutableMap.of("Content-Disposition", "attachment; filename=\"fname.ext\""));
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    private static final Map<String, String> metadata = ImmutableMap.of("ApiName", "swift", "ApiVersion", "v1.1");
 
    static MockResponse objectResponse() {
-      return new MockResponse()
+      return new MockResponse.Builder()
             .addHeader("Last-Modified", "Fri, 12 Jun 2010 13:40:18 GMT")
             .addHeader("ETag", "8a964ee2a5e88be344f36c22562a6486")
             // TODO: MWS doesn't allow you to return content length w/o content
             // on HEAD!
-            .setBody("ABCD")
+            .body("ABCD")
             .addHeader("Content-Length", "4")
             .addHeader("Content-Type", "text/plain; charset=UTF-8")
-            .addHeader(EXPIRES, "Wed, 23 Jul 2014 14:00:00 GMT");
+            .addHeader(EXPIRES, "Wed, 23 Jul 2014 14:00:00 GMT").build();
    }
 
    static Payload payload(long bytes, String contentType, Date expires) {

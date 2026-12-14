@@ -20,7 +20,7 @@ import static org.testng.Assert.assertEquals;
 
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.internal.BaseAWSEC2ApiMockTest;
 import org.jclouds.aws.ec2.options.CreateSecurityGroupOptions;
@@ -117,7 +117,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
    @SuppressWarnings("deprecation")
    public void describeSecurityGroups() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(describeSecurityGroupsResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(describeSecurityGroupsResponse).build());
 
       Set<SecurityGroup> results = securityGroupApi().describeSecurityGroupsInRegion(DEFAULT_REGION);
       SecurityGroup result = Iterables.getOnlyElement(results);
@@ -133,7 +133,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeSecurityGroupsGiving404() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
       Set<SecurityGroup> results = securityGroupApi().describeSecurityGroupsInRegion(DEFAULT_REGION);
       assertEquals(results, ImmutableSet.of());
@@ -144,7 +144,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeSecurityGroupsById() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(describeSecurityGroupsResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(describeSecurityGroupsResponse).build());
 
       Set<SecurityGroup> results = securityGroupApi().describeSecurityGroupsInRegionById(DEFAULT_REGION, "sg-1a2b3c4d");
       SecurityGroup result = Iterables.getOnlyElement(results);
@@ -156,7 +156,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeSecurityGroupsByName() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(describeSecurityGroupsResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(describeSecurityGroupsResponse).build());
 
       Set<SecurityGroup> results = securityGroupApi().describeSecurityGroupsInRegion(DEFAULT_REGION, "WebServers");
       SecurityGroup result = Iterables.getOnlyElement(results);
@@ -168,7 +168,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeSecurityGroupsFiltered() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(describeSecurityGroupsResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(describeSecurityGroupsResponse).build());
 
       Set<SecurityGroup> results = securityGroupApi().describeSecurityGroupsInRegionWithFilter(DEFAULT_REGION, 
             ImmutableMultimap.of("group-name", "WebServers", "vpc-id", "vpc-614cc409"));
@@ -182,7 +182,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
    public void describeSecurityGroupsDifferentRegion() throws Exception {
       String region = "us-west-2";
       enqueueRegions(DEFAULT_REGION, region);
-      enqueue(region, new MockResponse().setBody(describeSecurityGroupsResponse));
+      enqueue(region, new MockResponse.Builder().body(describeSecurityGroupsResponse).build());
 
       Set<SecurityGroup> results = securityGroupApi().describeSecurityGroupsInRegion(region);
       SecurityGroup result = Iterables.getOnlyElement(results);
@@ -194,7 +194,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void createSecurityGroupsInRegionAndReturnId() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(createSecurityGroupResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(createSecurityGroupResponse).build());
 
       String result = securityGroupApi().createSecurityGroupInRegionAndReturnId(DEFAULT_REGION, "WebServers", "Web Servers", CreateSecurityGroupOptions.Builder.vpcId("vpc-614cc409"));
       assertEquals(result, "sg-0a42d66a");
@@ -205,7 +205,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void authorizeSecurityGroupIngress() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(authorizeSecurityGroupIngressResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(authorizeSecurityGroupIngressResponse).build());
 
       IpPermission perm = IpPermission.builder().ipProtocol(IpProtocol.TCP).cidrBlock("0.0.0.0/0")
             .fromPort(8080).toPort(8080).build();
@@ -217,7 +217,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void authorizeSecurityGroupIngressList() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(authorizeSecurityGroupIngressResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(authorizeSecurityGroupIngressResponse).build());
 
       IpPermission perm = IpPermission.builder().ipProtocol(IpProtocol.TCP).cidrBlock("0.0.0.0/0")
             .fromPort(8080).toPort(8080).build();
@@ -231,7 +231,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void revokeSecurityGroupIngress() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(revokeSecurityGroupIngressResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(revokeSecurityGroupIngressResponse).build());
 
       IpPermission perm = IpPermission.builder().ipProtocol(IpProtocol.TCP).cidrBlock("0.0.0.0/0")
             .fromPort(8080).toPort(8080).build();
@@ -243,7 +243,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void revokeSecurityGroupIngressList() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(revokeSecurityGroupIngressResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(revokeSecurityGroupIngressResponse).build());
 
       IpPermission perm = IpPermission.builder().ipProtocol(IpProtocol.TCP).cidrBlock("0.0.0.0/0")
             .fromPort(8080).toPort(8080).build();
@@ -257,7 +257,7 @@ public class AWSSecurityGroupApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deleteSecurityGroups() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setBody(deleteSecurityGroupResponse));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().body(deleteSecurityGroupResponse).build());
 
       securityGroupApi().deleteSecurityGroupInRegionById(DEFAULT_REGION, "sg-1a2b3c4d");
 

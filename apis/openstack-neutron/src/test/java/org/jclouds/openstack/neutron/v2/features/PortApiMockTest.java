@@ -25,8 +25,8 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.neutron.v2.NeutronApi;
 import org.jclouds.openstack.neutron.v2.domain.AddressPair;
@@ -53,9 +53,9 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
 
    public void testCreatePort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/port_create_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/port_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -93,14 +93,14 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(port.getFixedIps().iterator().next().getSubnetId(), "22b44fc2-4ffb-4de4-b0f9-69d58b37ae27");
          assertEquals(port.getTenantId(), "cf1a5775e766426cb1968766d0191908");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPagePort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/port_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/port_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -121,15 +121,15 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(ports.size(), 2);
          assertEquals(ports.first().get().getId(), "24e6637e-c521-45fc-8b8b-d7331aa3c99f");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedPort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/port_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/port_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/port_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/port_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -154,15 +154,15 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(ports.get(0).getId(), "24e6637e-c521-45fc-8b8b-d7331aa3c99f");
          assertEquals(ports.get(3).getId(), "e54dfd9b-ce6e-47f7-af47-1609cfd1cdb0_4");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateBulkPort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/port_create_bulk_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/port_create_bulk_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -198,15 +198,15 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(ports.get(0).getName(), "port1");
          assertEquals(ports.get(1).getName(), "port2");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetPort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/port_get_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/port_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -234,15 +234,15 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(port.getVifDetails().get("name1"), "value1");
          assertEquals(((Map<String, Double>)port.getVifDetails().get("name2")).get("mapname2").intValue(), 3);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdatePort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(
-            new MockResponse().setResponseCode(201).setBody(stringFromResource("/port_update_response.json"))));
+            new MockResponse.Builder().code(201).body(stringFromResource("/port_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -267,14 +267,14 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(port);
          assertEquals(port.getId(), "1d8591f4-7b62-428e-857d-e82a15e5a7f1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeletePort() throws IOException, InterruptedException, URISyntaxException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -293,7 +293,7 @@ public class PortApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

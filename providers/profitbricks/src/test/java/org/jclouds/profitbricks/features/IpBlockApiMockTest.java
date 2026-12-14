@@ -23,8 +23,8 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.IpBlock;
@@ -39,7 +39,7 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetOneIpBlock() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/ipblock/ipblock.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/ipblock/ipblock.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -55,14 +55,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(ipBlock.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExisingIpBlock() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -75,14 +75,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertNull(ipBlock);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllIpBlock() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/ipblock/ipblocks.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/ipblock/ipblocks.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -93,14 +93,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(ipBlocks);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllIpBlockReturning404() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -111,14 +111,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(ipBlocks.isEmpty());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testReservePublicIpBlock() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/ipblock/ipblock-reserve.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/ipblock/ipblock-reserve.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -133,14 +133,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(ipBlock);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testAddPublicIpToNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/ipblock/ipblock-addtonic.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/ipblock/ipblock-addtonic.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -155,14 +155,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(requestId);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testRemovePublicIpFromNic() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/ipblock/ipblock-removefromnic.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/ipblock/ipblock-removefromnic.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -177,14 +177,14 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(requestId);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testReleasePublicIpBlock() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/ipblock/ipblock-release.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/ipblock/ipblock-release.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       IpBlockApi api = pbApi.ipBlockApi();
@@ -198,7 +198,7 @@ public class IpBlockApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(requestId);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

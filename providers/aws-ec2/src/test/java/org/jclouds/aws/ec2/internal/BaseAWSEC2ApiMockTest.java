@@ -33,9 +33,9 @@ import java.util.Set;
 
 import jakarta.ws.rs.core.Response;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.Constants;
 import org.jclouds.ContextBuilder;
@@ -129,7 +129,7 @@ public class BaseAWSEC2ApiMockTest {
    @AfterMethod(alwaysRun = true)
    public void stop() throws IOException {
       for (MockWebServer server : regionToServers.values()) {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -155,19 +155,19 @@ public class BaseAWSEC2ApiMockTest {
       }
       describeRegionsResponse.append("</DescribeRegionsResponse>");
       enqueue(DEFAULT_REGION,
-            new MockResponse().addHeader(CONTENT_TYPE, APPLICATION_XML).setBody(describeRegionsResponse.toString()));
+            new MockResponse.Builder().addHeader(CONTENT_TYPE, APPLICATION_XML).body(describeRegionsResponse.toString()).build());
    }
 
    protected void enqueueXml(Response.Status status, String region, String resource) {
-      enqueue(region, new MockResponse()
-         .setStatus("HTTP/1.1 " + status.getStatusCode() + " " + status.getReasonPhrase())
+      enqueue(region, new MockResponse.Builder()
+         .status("HTTP/1.1 " + status.getStatusCode() + " " + status.getReasonPhrase())
          .addHeader(CONTENT_TYPE, APPLICATION_XML)
-         .setBody(stringFromResource(resource)));
+         .body(stringFromResource(resource)).build());
    }
 
    protected void enqueueXml(String region, String resource) {
       enqueue(region,
-            new MockResponse().addHeader(CONTENT_TYPE, APPLICATION_XML).setBody(stringFromResource(resource)));
+            new MockResponse.Builder().addHeader(CONTENT_TYPE, APPLICATION_XML).body(stringFromResource(resource)).build());
    }
 
    protected String stringFromResource(String resourceName) {
@@ -191,12 +191,12 @@ public class BaseAWSEC2ApiMockTest {
    protected RecordedRequest assertPosted(String region, String postParams, String apiVersion) throws InterruptedException {
       RecordedRequest request = regionToServers.get(region).takeRequest();
       assertEquals(request.getMethod(), "POST");
-      assertEquals(request.getPath(), "/");
-      assertEquals(request.getHeader("X-Amz-Date"), "20120416T155408Z");
+      assertEquals(request.getTarget(), "/");
+      assertEquals(request.getHeaders().get("X-Amz-Date"), "20120416T155408Z");
       assertThat(
-            request.getHeader(AUTHORIZATION)).startsWith("AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20120416/" +
+            request.getHeaders().get(AUTHORIZATION)).startsWith("AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20120416/" +
             region + "/ec2/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=");
-      String body = request.getBody().readUtf8();
+      String body = request.getBody().utf8();
       assertThat(body).contains("&Version=" + apiVersion);
       assertEquals(body.replace("&Version=" + apiVersion, ""), postParams);
       return request;

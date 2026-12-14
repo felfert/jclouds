@@ -26,15 +26,13 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.Properties;
 import java.util.Set;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.regex.Pattern;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.QueueDispatcher;
-import okhttp3.mockwebserver.RecordedRequest;
-import okhttp3.mockwebserver.SocketPolicy;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.QueueDispatcher;
+import mockwebserver3.RecordedRequest;
+import okio.Buffer;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -101,32 +99,30 @@ public class BaseOpenStackMockTest<A extends Closeable> {
       final String strippedUrl = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
 
       final QueueDispatcher dispatcher = new QueueDispatcher() {
-         protected final BlockingQueue<MockResponse> responseQueue = new LinkedBlockingQueue<MockResponse>();
-
          @Override
-         public MockResponse dispatch(RecordedRequest request) throws InterruptedException {
-            MockResponse response = responseQueue.take();
+         public void enqueue(MockResponse response) {
             if (response.getBody() != null) {
                /*
                 * "URL" must be used in the service catalog sample (such as
                 * access.json or accessRackspace.json) for the declared service
                 * endpoints.
                 */
-               String newBody = urlTokenPattern.matcher(new String(response.getBody().readByteArray())).replaceAll(": \"" + strippedUrl);
+               Buffer body = new Buffer();
+               try {
+                  response.getBody().writeTo(body);
+               } catch (IOException e) {
+                  throw Throwables.propagate(e);
+               }
+               String newBody = urlTokenPattern.matcher(body.readUtf8()).replaceAll(": \"" + strippedUrl);
 
-               response = response.setBody(newBody);
+               response = response.newBuilder().body(newBody).build();
             }
-            return response;
-         }
-
-         @Override
-         public void enqueueResponse(MockResponse response) {
-            responseQueue.add(response);
+            super.enqueue(response);
          }
 
          @Override
          public MockResponse peek() {
-            return super.peek().setSocketPolicy(SocketPolicy.EXPECT_CONTINUE);
+            return super.peek().newBuilder().add100Continue().build();
          }
       };
 
@@ -137,8 +133,7 @@ public class BaseOpenStackMockTest<A extends Closeable> {
     * Ensure json headers are included
     * */
    public MockResponse addCommonHeaders(MockResponse mockResponse) {
-      mockResponse.addHeader(HttpHeaders.ACCEPT, MediaType.JSON_UTF_8.withoutParameters());
-      return mockResponse;
+      return mockResponse.newBuilder().addHeader(HttpHeaders.ACCEPT, MediaType.JSON_UTF_8.withoutParameters()).build();
    }
 
    /**
@@ -211,7 +206,7 @@ public class BaseOpenStackMockTest<A extends Closeable> {
     */
    public void assertRequest(RecordedRequest request, String method, String path) {
       assertEquals(request.getMethod(), method);
-      assertEquals(request.getPath(), path);
+      assertEquals(request.getTarget(), path);
    }
 
    /**
@@ -233,7 +228,7 @@ public class BaseOpenStackMockTest<A extends Closeable> {
       JsonElement requestJson = null;  // to be compared
       JsonElement resourceJson;        // to be compared
       try {
-         requestJson = parser.parse(request.getBody().readUtf8());
+         requestJson = parser.parse(request.getBody().utf8());
       } catch (Exception e) {
          Throwables.propagate(e);
       }

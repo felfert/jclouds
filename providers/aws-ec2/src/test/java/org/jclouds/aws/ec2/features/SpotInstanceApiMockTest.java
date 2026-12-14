@@ -24,7 +24,7 @@ import static org.testng.Assert.assertTrue;
 import java.util.Date;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.ec2.domain.Spot;
 import org.jclouds.aws.ec2.domain.SpotInstanceRequest;
@@ -53,7 +53,7 @@ import com.google.common.collect.ImmutableSet;
 
       public void describeSpotInstanceRequestsInRegionWithFilter_404() throws Exception {
          enqueueRegions(DEFAULT_REGION);
-         enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+         enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
          assertEquals(spotApi().describeSpotInstanceRequestsInRegionWithFilter(DEFAULT_REGION,
                ImmutableMultimap.of("instance-id", "i-ef308e8e")), ImmutableSet.of());
@@ -64,7 +64,7 @@ import com.google.common.collect.ImmutableSet;
 
       public void cancelSpotInstanceRequestsInRegion() throws Exception {
          enqueueRegions(DEFAULT_REGION);
-         enqueue(DEFAULT_REGION, new MockResponse());
+         enqueue(DEFAULT_REGION, new MockResponse.Builder().build());
 
          spotApi().cancelSpotInstanceRequestsInRegion(DEFAULT_REGION, "sir-f4d44212");
 
@@ -74,7 +74,7 @@ import com.google.common.collect.ImmutableSet;
 
       public void cancelSpotInstanceRequestsInRegion_404() throws Exception {
          enqueueRegions(DEFAULT_REGION);
-         enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+         enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
          spotApi().cancelSpotInstanceRequestsInRegion(DEFAULT_REGION, "sir-f4d44212");
 
@@ -96,7 +96,7 @@ import com.google.common.collect.ImmutableSet;
 
       public void describeSpotPriceHistoryInRegion_404() throws Exception {
          enqueueRegions(DEFAULT_REGION);
-         enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+         enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
 
          Set<Spot> result = spotApi().describeSpotPriceHistoryInRegion(DEFAULT_REGION);
 

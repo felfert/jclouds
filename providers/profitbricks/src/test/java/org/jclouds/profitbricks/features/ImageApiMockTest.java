@@ -23,8 +23,8 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.Image;
@@ -40,7 +40,7 @@ public class ImageApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetAllImages() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/image/images.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/image/images.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ImageApi api = pbApi.imageApi();
@@ -52,14 +52,14 @@ public class ImageApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(images.size() == 7);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllImagesReturning404() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ImageApi api = pbApi.imageApi();
@@ -70,14 +70,14 @@ public class ImageApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(images.isEmpty());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetImage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/image/image.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/image/image.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ImageApi api = pbApi.imageApi();
@@ -92,7 +92,7 @@ public class ImageApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(image.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
 
    }
@@ -100,7 +100,7 @@ public class ImageApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetNonExistingImage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       ImageApi api = pbApi.imageApi();
@@ -112,7 +112,7 @@ public class ImageApiMockTest extends BaseProfitBricksMockTest {
          assertNull(image);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

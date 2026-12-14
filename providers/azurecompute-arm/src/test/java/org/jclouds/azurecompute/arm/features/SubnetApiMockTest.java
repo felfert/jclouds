@@ -40,7 +40,7 @@ public class SubnetApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createSubnet() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/createsubnetresponse.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/createsubnetresponse.json").newBuilder().code(200).build());
 
       final SubnetApi subnetApi = api.getSubnetApi(resourcegroup, virtualNetwork);
 
@@ -58,7 +58,7 @@ public class SubnetApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void getSubnet() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/getonesubnet.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/getonesubnet.json").newBuilder().code(200).build());
 
       final SubnetApi subnetApi = api.getSubnetApi(resourcegroup, virtualNetwork);
 
@@ -86,7 +86,7 @@ public class SubnetApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void listSubnets() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/listsubnetswithinvirtualnetwork.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/listsubnetswithinvirtualnetwork.json").newBuilder().code(200).build());
 
       final SubnetApi subnetApi = api.getSubnetApi(resourcegroup, virtualNetwork);
 

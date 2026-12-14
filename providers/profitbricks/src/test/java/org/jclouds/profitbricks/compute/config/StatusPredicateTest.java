@@ -20,8 +20,8 @@ import static org.testng.Assert.assertEquals;
 
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.compute.config.ProfitBricksComputeServiceContextModule.DataCenterProvisioningStatePredicate;
@@ -51,12 +51,12 @@ public class StatusPredicateTest extends BaseProfitBricksMockTest {
       String payloadAvailable = payloadFromResource("/datacenter/datacenter-state.xml");
 
       // wait 3 times
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadAvailable));
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadAvailable).build());
 
-      server.enqueue(new MockResponse().setBody(payloadAvailable));
+      server.enqueue(new MockResponse.Builder().body(payloadAvailable).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
 
@@ -72,7 +72,7 @@ public class StatusPredicateTest extends BaseProfitBricksMockTest {
          assertEquals(finalState, ProvisioningState.AVAILABLE);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -84,12 +84,12 @@ public class StatusPredicateTest extends BaseProfitBricksMockTest {
       String payloadAvailable = payloadFromResource("/server/server.xml");
 
       // wait 3 times
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadAvailable));
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadAvailable).build());
 
-      server.enqueue(new MockResponse().setBody(payloadAvailable));
+      server.enqueue(new MockResponse.Builder().body(payloadAvailable).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
 
@@ -105,7 +105,7 @@ public class StatusPredicateTest extends BaseProfitBricksMockTest {
          assertRequestHasCommonProperties(server.takeRequest());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -117,12 +117,12 @@ public class StatusPredicateTest extends BaseProfitBricksMockTest {
       String payloadAvailable = payloadFromResource("/snapshot/snapshot.xml");
 
       // wait 3 times
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadInProcess));
-      server.enqueue(new MockResponse().setBody(payloadAvailable));
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadInProcess).build());
+      server.enqueue(new MockResponse.Builder().body(payloadAvailable).build());
 
-      server.enqueue(new MockResponse().setBody(payloadAvailable));
+      server.enqueue(new MockResponse.Builder().body(payloadAvailable).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
 
@@ -138,7 +138,7 @@ public class StatusPredicateTest extends BaseProfitBricksMockTest {
          assertRequestHasCommonProperties(server.takeRequest());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 

@@ -27,8 +27,8 @@ import java.util.Set;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.http.filters.BasicAuthentication;
@@ -93,13 +93,13 @@ public class BaseProfitBricksMockTest {
 
    protected static void assertRequestHasCommonProperties(final RecordedRequest request) {
       assertEquals(request.getMethod(), "POST");
-      assertEquals(request.getPath(), rootUrl);
-      assertEquals(request.getHeader(HttpHeaders.AUTHORIZATION), authHeader);
-      assertEquals(request.getHeader(HttpHeaders.ACCEPT), MediaType.TEXT_XML);
+      assertEquals(request.getTarget(), rootUrl);
+      assertEquals(request.getHeaders().get(HttpHeaders.AUTHORIZATION), authHeader);
+      assertEquals(request.getHeaders().get(HttpHeaders.ACCEPT), MediaType.TEXT_XML);
    }
 
    protected static void assertRequestHasCommonProperties(final RecordedRequest request, String content) {
-      assertEquals(request.getBody().readUtf8(), payloadSoapWithBody(content));
+      assertEquals(request.getBody().utf8(), payloadSoapWithBody(content));
       assertRequestHasCommonProperties(request);
    }
 }

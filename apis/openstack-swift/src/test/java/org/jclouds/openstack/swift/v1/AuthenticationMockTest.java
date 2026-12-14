@@ -21,9 +21,9 @@ import static org.testng.Assert.assertEquals;
 
 import java.util.Properties;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.openstack.v2_0.internal.BaseOpenStackMockTest;
 import org.testng.annotations.DataProvider;
@@ -49,7 +49,7 @@ public class AuthenticationMockTest extends BaseOpenStackMockTest<SwiftApi> {
    @Test(dataProvider = "jclouds.keystone.credential-type")
    public void authenticateCredentialType(String credentialType, String expectedPost) throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
       server.enqueue(addCommonHeaders(accountResponse()));
 
       try {
@@ -63,9 +63,9 @@ public class AuthenticationMockTest extends BaseOpenStackMockTest<SwiftApi> {
          assertEquals(server.getRequestCount(), 2);
          RecordedRequest authRequest = server.takeRequest();
          assertEquals(authRequest.getRequestLine(), "POST /tokens HTTP/1.1");
-         assertEquals(authRequest.getBody().readUtf8(), expectedPost);
+         assertEquals(authRequest.getBody().utf8(), expectedPost);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

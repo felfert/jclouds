@@ -27,8 +27,8 @@ import java.util.Properties;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.http.BaseMockWebServerTest;
 import org.jclouds.http.config.JavaUrlHttpCommandExecutorServiceModule;
@@ -66,8 +66,8 @@ public class BaseSoftLayerMockTest extends BaseMockWebServerTest {
    protected RecordedRequest assertSent(MockWebServer server, String method, String path) throws InterruptedException {
       RecordedRequest request = server.takeRequest();
       assertThat(request.getMethod()).isEqualTo(method);
-      assertThat(request.getPath()).isEqualTo("/v" + new SoftLayerApiMetadata().getVersion() + path);
-      assertThat(request.getHeader(HttpHeaders.ACCEPT)).isEqualTo(MediaType.APPLICATION_JSON);
+      assertThat(request.getTarget()).isEqualTo("/v" + new SoftLayerApiMetadata().getVersion() + path);
+      assertThat(request.getHeaders().get(HttpHeaders.ACCEPT)).isEqualTo(MediaType.APPLICATION_JSON);
       return request;
    }
 

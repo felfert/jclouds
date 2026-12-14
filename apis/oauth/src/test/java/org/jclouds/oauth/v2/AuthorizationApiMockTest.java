@@ -37,9 +37,9 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.Properties;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -100,9 +100,9 @@ public class AuthorizationApiMockTest {
       MockWebServer server = new MockWebServer();
 
       try {
-         server.enqueue(new MockResponse().setBody("{\n"
+         server.enqueue(new MockResponse.Builder().body("{\n"
                  + "  \"access_token\" : \"1/8xbJqaOZXSUZbHLl5EOtu1pxz3fmmetKx9W8CV4t79M\",\n"
-                 + "  \"token_type\" : \"Bearer\",\n" + "  \"expires_in\" : 3600\n" + "}"));
+                 + "  \"token_type\" : \"Bearer\",\n" + "  \"expires_in\" : 3600\n" + "}").build());
          server.start();
 
          AuthorizationApi api = api(server.url("/").url(), P12_PRIVATE_KEY_CREDENTIALS);
@@ -111,11 +111,11 @@ public class AuthorizationApiMockTest {
 
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "POST");
-         assertEquals(request.getHeader("Accept"), APPLICATION_JSON);
-         assertEquals(request.getHeader("Content-Type"), "application/x-www-form-urlencoded");
+         assertEquals(request.getHeaders().get("Accept"), APPLICATION_JSON);
+         assertEquals(request.getHeaders().get("Content-Type"), "application/x-www-form-urlencoded");
 
          assertEquals(
-                 request.getBody().readUtf8(), //
+                 request.getBody().utf8(), //
                  "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&"
                          +
                          // Base64 Encoded Header
@@ -128,14 +128,14 @@ public class AuthorizationApiMockTest {
                                  + "R5fH-OCeWumXlVgceKN8Z2SmgQsu8ElTpypQA54j_5j8vUImJ5hsOUYPeyF1U2BUzZ3L5g"
                                  + "03PXBA0YWwRU9E1ChH28dQBYuGiUmYw"));
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testAuthorizationExceptionIsPopulatedOn4xx() throws Exception {
       MockWebServer server = new MockWebServer();
       try {
-         server.enqueue(new MockResponse().setResponseCode(400));
+         server.enqueue(new MockResponse.Builder().code(400).build());
          server.start();
 
          AuthorizationApi api = api(server.url("/").url(), P12_PRIVATE_KEY_CREDENTIALS);
@@ -144,7 +144,7 @@ public class AuthorizationApiMockTest {
       } catch (AuthorizationException ex) {
          // Success
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -157,9 +157,9 @@ public class AuthorizationApiMockTest {
       String encoded_resource = "http%3A//management.azure.com/";
 
       try {
-         server.enqueue(new MockResponse().setBody("{\n"
+         server.enqueue(new MockResponse.Builder().body("{\n"
                  + "  \"access_token\" : \"1/8xbJqaOZXSUZbHLl5EOtu1pxz3fmmetKx9W8CV4t79M\",\n"
-                 + "  \"token_type\" : \"Bearer\",\n" + "  \"expires_in\" : 3600\n" + "}"));
+                 + "  \"token_type\" : \"Bearer\",\n" + "  \"expires_in\" : 3600\n" + "}").build());
          server.start();
 
          AuthorizationApi api = api(server.url("/").url(), CLIENT_CREDENTIALS_SECRET);
@@ -168,16 +168,16 @@ public class AuthorizationApiMockTest {
 
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "POST");
-         assertEquals(request.getHeader("Accept"), APPLICATION_JSON);
-         assertEquals(request.getHeader("Content-Type"), "application/x-www-form-urlencoded");
+         assertEquals(request.getHeaders().get("Accept"), APPLICATION_JSON);
+         assertEquals(request.getHeaders().get("Content-Type"), "application/x-www-form-urlencoded");
 
          assertEquals(
-                 request.getBody().readUtf8(), //
+                 request.getBody().utf8(), //
                  "grant_type=client_credentials&client_id=" + identity
                          + "&client_secret=" + credential
                          + "&resource=" + encoded_resource);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -189,9 +189,9 @@ public class AuthorizationApiMockTest {
       String encoded_resource = "http%3A//management.azure.com/";
 
       try {
-         server.enqueue(new MockResponse().setBody("{\n"
+         server.enqueue(new MockResponse.Builder().body("{\n"
                  + "  \"access_token\" : \"1/8xbJqaOZXSUZbHLl5EOtu1pxz3fmmetKx9W8CV4t79M\",\n"
-                 + "  \"token_type\" : \"Bearer\",\n" + "  \"expires_in\" : 3600\n" + "}"));
+                 + "  \"token_type\" : \"Bearer\",\n" + "  \"expires_in\" : 3600\n" + "}").build());
          server.start();
 
          AuthorizationApi api = api(server.url("/").url(), CLIENT_CREDENTIALS_P12_AND_CERTIFICATE);
@@ -199,11 +199,11 @@ public class AuthorizationApiMockTest {
 
          RecordedRequest request = server.takeRequest();
          assertEquals(request.getMethod(), "POST");
-         assertEquals(request.getHeader("Accept"), APPLICATION_JSON);
-         assertEquals(request.getHeader("Content-Type"), "application/x-www-form-urlencoded");
+         assertEquals(request.getHeaders().get("Accept"), APPLICATION_JSON);
+         assertEquals(request.getHeaders().get("Content-Type"), "application/x-www-form-urlencoded");
 
          assertEquals(
-                 request.getBody().readUtf8(),
+                 request.getBody().utf8(),
                  "grant_type=client_credentials&" +
                          "client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer&" +
                          "client_id=" + identity + "&" +
@@ -217,7 +217,7 @@ public class AuthorizationApiMockTest {
                                  ) + "&" +
                          "resource=" + encoded_resource);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

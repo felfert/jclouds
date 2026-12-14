@@ -18,8 +18,8 @@ package org.jclouds.softlayer.features;
 
 import static org.testng.Assert.assertEquals;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.softlayer.SoftLayerApi;
 import org.jclouds.softlayer.internal.BaseSoftLayerMockTest;
@@ -35,14 +35,14 @@ public class SoftwareDescriptionApiMockTest extends BaseSoftLayerMockTest {
 
    public void testGetAllObjects() throws Exception {
 
-      MockWebServer server = mockWebServer(new MockResponse().setBody(payloadFromResource("/software_description_list.json")));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(payloadFromResource("/software_description_list.json")).build());
       SoftwareDescriptionApi api = api(SoftLayerApi.class, server.url("/").toString()).getSoftwareDescriptionApi();
 
       try {
          assertEquals(api.getAllObjects(), new SoftwareDescriptionsParseTest().expected());
          assertSent(server, "GET", "/SoftLayer_Software_Description/getAllObjects?objectMask=id%3Bname%3Bversion%3BoperatingSystem%3BlongDescription%3BreferenceCode");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

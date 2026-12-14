@@ -21,9 +21,9 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.ContextBuilder;
 import org.jclouds.concurrent.config.ExecutorServiceModule;
@@ -79,7 +79,7 @@ public class BasePacketApiMockTest {
 
    @AfterMethod(alwaysRun = true)
    public void stop() throws IOException {
-      server.shutdown();
+      server.close();
       api.close();
    }
    
@@ -94,15 +94,15 @@ public class BasePacketApiMockTest {
    }
 
    protected MockResponse jsonResponse(String resource) {
-      return new MockResponse().addHeader("Content-Type", "application/json").setBody(stringFromResource(resource));
+      return new MockResponse.Builder().addHeader("Content-Type", "application/json").body(stringFromResource(resource)).build();
    }
 
    protected MockResponse response404() {
-      return new MockResponse().setStatus("HTTP/1.1 404 Not Found");
+      return new MockResponse.Builder().status("HTTP/1.1 404 Not Found").build();
    }
    
    protected MockResponse response204() {
-      return new MockResponse().setStatus("HTTP/1.1 204 No Content");
+      return new MockResponse.Builder().status("HTTP/1.1 204 No Content").build();
    }
 
    protected String stringFromResource(String resourceName) {
@@ -131,17 +131,17 @@ public class BasePacketApiMockTest {
    protected RecordedRequest assertSent(MockWebServer server, String method, String path) throws InterruptedException {
       RecordedRequest request = server.takeRequest();
       assertEquals(request.getMethod(), method);
-      assertEquals(request.getPath(), path);
-      assertEquals(request.getHeader("Accept"), "application/json; version=" + ctx.getMetadata().get("apiVersion"));
-      assertEquals(request.getHeader("X-Auth-Token"), X_AUTHORIZATION_TOKEN);
+      assertEquals(request.getTarget(), path);
+      assertEquals(request.getHeaders().get("Accept"), "application/json; version=" + ctx.getMetadata().get("apiVersion"));
+      assertEquals(request.getHeaders().get("X-Auth-Token"), X_AUTHORIZATION_TOKEN);
       return request;
    }
 
    protected RecordedRequest assertSent(MockWebServer server, String method, String path, String json)
          throws InterruptedException {
       RecordedRequest request = assertSent(server, method, path);
-      assertEquals(request.getHeader("Content-Type"), "application/json");
-      assertEquals(parser.parse(request.getBody().readUtf8()), parser.parse(json));
+      assertEquals(request.getHeaders().get("Content-Type"), "application/json");
+      assertEquals(parser.parse(request.getBody().utf8()), parser.parse(json));
       return request;
    }
 }

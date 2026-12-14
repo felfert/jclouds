@@ -64,7 +64,7 @@ public class JobApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testGetJobStatusFailed() throws InterruptedException {
-      server.enqueue(jsonResponse("/resourcegroup.json").setStatus("HTTP/1.1 208 Error"));
+      server.enqueue(jsonResponse("/resourcegroup.json").newBuilder().status("HTTP/1.1 208 Error").build());
 
       JobStatus status = api.getJobApi().jobStatus(URI.create(requestUrl));
 
@@ -74,7 +74,7 @@ public class JobApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testCaptureJobStatus() throws IOException, InterruptedException {
-      server.enqueue(jsonResponse("/resourceDefinition.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/resourceDefinition.json").newBuilder().code(200).build());
 
       List<ResourceDefinition> resourceDefinitionsList = api.getJobApi().captureStatus(URI.create(requestUrl));
 

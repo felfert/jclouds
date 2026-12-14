@@ -27,7 +27,7 @@ import static org.testng.Assert.assertTrue;
 import java.util.List;
 import java.util.Map;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.azurecompute.arm.AzureComputeProviderMetadata;
 import org.jclouds.azurecompute.arm.domain.DnsSettings;
@@ -78,7 +78,7 @@ public class PublicIPAddressApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getPublicIPAddressInfoEmpty() throws Exception {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final PublicIPAddressApi ipApi = api.getPublicIPAddressApi(resourcegroup);
       PublicIPAddress ip = ipApi.get(publicIpName);
@@ -101,7 +101,7 @@ public class PublicIPAddressApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listPublicIPAddressesEmpty() throws InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final PublicIPAddressApi ipApi = api.getPublicIPAddressApi(resourcegroup);
       List<PublicIPAddress> ipList = ipApi.list();
@@ -124,7 +124,7 @@ public class PublicIPAddressApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listAllPublicIPAddressesInSubscriptionEmpty() throws InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       final PublicIPAddressApi ipApi = api.getPublicIPAddressApi(null);
       List<PublicIPAddress> ipList = ipApi.listAllInSubscription();
@@ -137,7 +137,7 @@ public class PublicIPAddressApiMockTest extends BaseAzureComputeApiMockTest {
 
    public void createPublicIPAddress() throws InterruptedException {
 
-      server.enqueue(jsonResponse("/PublicIPAddressCreate.json").setStatus("HTTP/1.1 201 Created"));
+      server.enqueue(jsonResponse("/PublicIPAddressCreate.json").newBuilder().status("HTTP/1.1 201 Created").build());
 
       final PublicIPAddressApi ipApi = api.getPublicIPAddressApi(resourcegroup);
 
@@ -173,7 +173,7 @@ public class PublicIPAddressApiMockTest extends BaseAzureComputeApiMockTest {
    @Test(expectedExceptions = IllegalArgumentException.class)
    public void createPublicIPAddressDnsRecordInUse() throws IllegalArgumentException, InterruptedException {
 
-      server.enqueue(jsonResponse("/PublicIPAddressCreateDnsRecordInUse.json").setStatus("HTTP/1.1 400 Bad Request"));
+      server.enqueue(jsonResponse("/PublicIPAddressCreateDnsRecordInUse.json").newBuilder().status("HTTP/1.1 400 Bad Request").build());
 
       final PublicIPAddressApi ipApi = api.getPublicIPAddressApi(resourcegroup);
 

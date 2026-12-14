@@ -26,8 +26,8 @@ import java.util.List;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.LoadBalancer;
@@ -41,7 +41,7 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetAllLoadBalancers() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancers.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancers.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -55,14 +55,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
 
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllLoadBalancersReturning404() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -75,14 +75,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
 
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancer.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancer.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -98,14 +98,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(loadBalancer.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExistingLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -119,14 +119,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertNull(loadBalancer);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testCreateLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancer-create.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancer-create.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -158,14 +158,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(loadBalancerId, "1234-1234-1234-1234");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testUpdateLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancer-update.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancer-update.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -196,7 +196,7 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "request-id");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
 
    }
@@ -204,7 +204,7 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testRegisterLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancer-register.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancer-register.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -229,14 +229,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(loadBalancer.id(), "load-balancer-id");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeregisterLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancer-deregister.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancer-deregister.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -257,14 +257,14 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "request-id");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteLoadBalancer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/loadbalancer/loadbalancer-delete.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/loadbalancer/loadbalancer-delete.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       LoadBalancerApi api = pbApi.loadBalancerApi();
@@ -280,7 +280,7 @@ public class LoadBalancerApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(done);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

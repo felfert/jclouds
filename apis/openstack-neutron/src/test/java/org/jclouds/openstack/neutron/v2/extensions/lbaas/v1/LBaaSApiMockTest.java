@@ -24,8 +24,8 @@ import static org.testng.Assert.assertTrue;
 import java.io.IOException;
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.neutron.v2.NeutronApi;
 import org.jclouds.openstack.neutron.v2.domain.lbaas.v1.HealthMonitor;
@@ -54,8 +54,8 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
 
    public void testWhenNamespaceInExtensionsLBaaSPresent() throws IOException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -69,14 +69,14 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(lbaasApiExtension);
          assertEquals(lbaasApiExtension.isPresent(), true, "LBaaS API Version 1 is expected to be available");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testWhenNamespaceNotInExtensionsListLBaaSNotPresent() throws IOException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_without_lbaas_v1_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_without_lbaas_v1_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -90,15 +90,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertNotNull(lbaasApiExtension);
          assertEquals(lbaasApiExtension.isPresent(), false, "LBaaS API Version 1 is expected to be unavailable");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreatePool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/pool_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/pool_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -139,15 +139,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(pool.getStatus(), LBaaSStatus.PENDING_CREATE);
          assertNull(pool.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPagePool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/pool_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/pool_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -169,16 +169,16 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(pools.size(), 1);
          assertEquals(pools.first().get().getId(), "72741b06-df4d-4715-b142-276b6bce75ab");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedPool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/pool_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/pool_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/pool_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/pool_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -204,15 +204,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(pools.get(0).getId(), "72741b06-df4d-4715-b142-276b6bce75ab");
          assertEquals(pools.get(1).getId(), "72741b06-df4d-4715-b142-276b6bce75ab_2");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetPool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/pool_get_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/pool_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -250,15 +250,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(pool.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(pool.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdatePool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/pool_update_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/pool_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -301,15 +301,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(pool.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(pool.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeletePool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -329,15 +329,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateMember() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/member_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/member_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -369,15 +369,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(member.getStatus(), LBaaSStatus.PENDING_CREATE);
          assertNull(member.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPageMember() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/member_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/member_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -399,16 +399,16 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(members.size(), 1);
          assertEquals(members.first().get().getId(), "48a471ea-64f1-4eb6-9be7-dae6bbe40a0f");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedMember() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/member_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/member_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/member_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/member_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -434,15 +434,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(members.get(0).getId(), "48a471ea-64f1-4eb6-9be7-dae6bbe40a0f");
          assertEquals(members.get(1).getId(), "701b531b-111a-4f21-ad85-4795b7b12af6");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetMember() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/member_get_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/member_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -471,15 +471,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(member.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(member.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateMember() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/member_update_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/member_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -511,15 +511,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(member.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(member.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteMember() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -539,15 +539,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateVIP() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/vip_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/vip_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -585,15 +585,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(vip.getStatus(), LBaaSStatus.PENDING_CREATE);
          assertNull(vip.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPageVIP() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/vip_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/vip_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -615,16 +615,16 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(vips.size(), 1);
          assertEquals(vips.first().get().getId(), "4ec89087-d057-4e2c-911f-60a3b47ee304");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedVIP() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/vip_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/vip_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/vip_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/vip_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -650,15 +650,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(vips.get(0).getId(), "4ec89087-d057-4e2c-911f-60a3b47ee304");
          assertEquals(vips.get(1).getId(), "c987d2be-9a3c-4ac9-a046-e8716b1350e2");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetVIP() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/vip_get_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/vip_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -694,15 +694,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(vip.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(vip.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateVIP() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/vip_update_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/vip_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -741,15 +741,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(vip.getStatus(), LBaaSStatus.PENDING_UPDATE);
          assertNull(vip.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteVIP() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -769,15 +769,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCreateHealthMonitor() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/health_monitor_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/health_monitor_create_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -814,15 +814,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(healthMonitor.getStatus(), LBaaSStatus.PENDING_CREATE);
          assertNull(healthMonitor.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListSpecificPageHealthMonitor() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/health_monitor_list_response_paged1.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/health_monitor_list_response_paged1.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -844,16 +844,16 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(healthMonitors.size(), 1);
          assertEquals(healthMonitors.first().get().getId(), "466c8345-28d8-4f84-a246-e04380b0461d");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListPagedHealthMonitor() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/health_monitor_list_response_paged1.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/lbaas/v1/health_monitor_list_response_paged2.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/health_monitor_list_response_paged1.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/lbaas/v1/health_monitor_list_response_paged2.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -879,15 +879,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(healthMonitors.get(0).getId(), "466c8345-28d8-4f84-a246-e04380b0461d");
          assertEquals(healthMonitors.get(1).getId(), "5d4b5228-33b0-4e60-b225-9b727c1a20e7");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetHealthMonitor() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/health_monitor_get_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/health_monitor_get_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -921,15 +921,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(healthMonitor.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(healthMonitor.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUpdateHealthMonitor() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/health_monitor_update_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/health_monitor_update_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -966,15 +966,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
          assertEquals(healthMonitor.getStatus(), LBaaSStatus.ACTIVE);
          assertNull(healthMonitor.getStatusDescription());
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDeleteHealthMonitor() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -994,15 +994,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testAssociateHealthMonitorWithPool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(stringFromResource("/lbaas/v1/pool_associate_health_monitor_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(stringFromResource("/lbaas/v1/pool_associate_health_monitor_response.json")).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -1022,15 +1022,15 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertNotNull(healthMonitor);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testDisassociateHealthMonitorFromPool() throws IOException, InterruptedException {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(stringFromResource("/extension_list_with_lbaas_v1_response.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(stringFromResource("/extension_list_with_lbaas_v1_response.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          NeutronApi neutronApi = api(server.url("/").toString(), "openstack-neutron", overrides);
@@ -1050,7 +1050,7 @@ public class LBaaSApiMockTest extends BaseNeutronApiMockTest {
           */
          assertTrue(result);
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

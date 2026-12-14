@@ -81,7 +81,7 @@ public class KeyApiMockTest extends BaseDigitalOcean2ApiMockTest {
    }
    
    public void testCreateKey() throws InterruptedException {
-      server.enqueue(jsonResponse("/key.json").setStatus("HTTP/1.1 201 Created"));
+      server.enqueue(jsonResponse("/key.json").newBuilder().status("HTTP/1.1 201 Created").build());
       
       String dsa = stringFromResource("/ssh-dsa.pub");
       

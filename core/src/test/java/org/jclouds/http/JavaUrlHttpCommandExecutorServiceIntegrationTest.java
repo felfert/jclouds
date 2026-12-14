@@ -26,10 +26,10 @@ import static org.testng.Assert.fail;
 
 import java.util.Properties;
 
-import okhttp3.mockwebserver.Dispatcher;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.Dispatcher;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.http.config.JavaUrlHttpCommandExecutorServiceModule;
 import org.jclouds.io.Payload;
@@ -61,7 +61,7 @@ public class JavaUrlHttpCommandExecutorServiceIntegrationTest extends BaseHttpCo
       MockWebServer server = new MockWebServer();
       server.setDispatcher(new Dispatcher() {
          @Override public MockResponse dispatch(RecordedRequest recordedRequest) {
-            return new MockResponse();
+            return new MockResponse.Builder().build();
          }
       });
       server.start();
@@ -78,10 +78,10 @@ public class JavaUrlHttpCommandExecutorServiceIntegrationTest extends BaseHttpCo
             fail("Should have errored since we didn't sent that much data!");
          } catch (HttpResponseException expected) {
          }
-         assertEquals(server.takeRequest().getHeader(CONTENT_LENGTH), String.valueOf(reallyLongContent));
+         assertEquals(server.takeRequest().getHeaders().get(CONTENT_LENGTH), String.valueOf(reallyLongContent));
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 }

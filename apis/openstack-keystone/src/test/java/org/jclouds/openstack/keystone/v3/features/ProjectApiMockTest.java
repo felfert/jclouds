@@ -25,7 +25,7 @@ import static org.testng.Assert.assertTrue;
 import java.util.List;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.openstack.keystone.v3.domain.Project;
 import org.jclouds.openstack.keystone.v3.internal.BaseV3KeystoneApiMockTest;
@@ -39,7 +39,7 @@ public class ProjectApiMockTest extends BaseV3KeystoneApiMockTest {
 
    public void testListProjects() throws InterruptedException {
       enqueueAuthentication(server);
-      server.enqueue(jsonResponse("/v3/projects.json").setResponseCode(201));
+      server.enqueue(jsonResponse("/v3/projects.json").newBuilder().code(201).build());
 
       List<Project> projects = api.getProjectApi().list();
       assertFalse(projects.isEmpty());
@@ -137,7 +137,7 @@ public class ProjectApiMockTest extends BaseV3KeystoneApiMockTest {
 
    public void testListTags() throws InterruptedException {
       enqueueAuthentication(server);
-      server.enqueue(new MockResponse().setBody("{\"tags\":[\"foo\",\"bar\"]}"));
+      server.enqueue(new MockResponse.Builder().body("{\"tags\":[\"foo\",\"bar\"]}").build());
 
       Set<String> tags = api.getProjectApi().listTags("2f9b30f706bc45d7923e055567be2e98");
       assertEquals(tags, ImmutableSet.of("foo", "bar"));
@@ -183,7 +183,7 @@ public class ProjectApiMockTest extends BaseV3KeystoneApiMockTest {
 
    public void testSetTags() throws InterruptedException {
       enqueueAuthentication(server);
-      server.enqueue(new MockResponse().setBody("{\"tags\":[\"foo\",\"bar\"]}"));
+      server.enqueue(new MockResponse.Builder().body("{\"tags\":[\"foo\",\"bar\"]}").build());
 
       api.getProjectApi().setTags("2f9b30f706bc45d7923e055567be2e98", ImmutableSet.of("foo", "bar"));
 

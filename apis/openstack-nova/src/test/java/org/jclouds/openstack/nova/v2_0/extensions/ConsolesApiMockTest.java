@@ -20,8 +20,8 @@ import static com.google.common.collect.Iterables.getFirst;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNull;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.openstack.nova.v2_0.NovaApi;
 import org.jclouds.openstack.nova.v2_0.domain.Console;
@@ -67,9 +67,9 @@ public class ConsolesApiMockTest extends BaseOpenStackMockTest<NovaApi> {
       String serverId = "5f64fca7-879b-4173-bf9c-8fa88330a4dc";
 
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/keystoneAuthResponse.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/extension_list_full.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource(responseResource))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/keystoneAuthResponse.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/extension_list_full.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource(responseResource)).build()));
 
       try {
          NovaApi novaApi = api(server.url("/").toString(), "openstack-nova");
@@ -85,7 +85,7 @@ public class ConsolesApiMockTest extends BaseOpenStackMockTest<NovaApi> {
          assertEquals(consolesApi.getConsole(serverId, consoleType), expected);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 

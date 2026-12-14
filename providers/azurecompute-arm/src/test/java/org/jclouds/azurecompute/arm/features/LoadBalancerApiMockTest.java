@@ -48,7 +48,7 @@ public class LoadBalancerApiMockTest extends BaseAzureComputeApiMockTest {
    public void createLoadBalancer() throws InterruptedException {
       LoadBalancer nsg = newLoadBalancer();
 
-      server.enqueue(jsonResponse("/loadbalancercreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/loadbalancercreate.json").newBuilder().code(200).build());
       final LoadBalancerApi loadBalancerApi = api.getLoadBalancerApi(resourcegroup);
 
       String path = String.format("/subscriptions/%s/resourcegroups/%s/providers/Microsoft.Network/loadBalancers/%s?%s",
@@ -66,7 +66,7 @@ public class LoadBalancerApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void getLoadBalancer() throws InterruptedException {
-      server.enqueue(jsonResponse("/loadbalancerget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/loadbalancerget.json").newBuilder().code(200).build());
 
       final LoadBalancerApi nsgApi = api.getLoadBalancerApi(resourcegroup);
       LoadBalancer result = nsgApi.get(lbName);
@@ -96,7 +96,7 @@ public class LoadBalancerApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listLoadBalancers() throws InterruptedException {
-      server.enqueue(jsonResponse("/loadbalancerlist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/loadbalancerlist.json").newBuilder().code(200).build());
 
       final LoadBalancerApi nsgApi = api.getLoadBalancerApi(resourcegroup);
       List<LoadBalancer> result = nsgApi.list();
@@ -110,7 +110,7 @@ public class LoadBalancerApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void listAllLoadBalancers() throws InterruptedException {
-      server.enqueue(jsonResponse("/loadbalancerlistall.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/loadbalancerlistall.json").newBuilder().code(200).build());
 
       final LoadBalancerApi nsgApi = api.getLoadBalancerApi(resourcegroup);
       List<LoadBalancer> result = nsgApi.listAll();

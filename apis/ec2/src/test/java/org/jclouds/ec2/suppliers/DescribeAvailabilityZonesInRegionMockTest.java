@@ -22,7 +22,7 @@ import static org.testng.Assert.fail;
 import java.util.Map;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.ec2.internal.BaseEC2ApiMockTest;
 import org.jclouds.rest.AuthorizationException;
@@ -54,7 +54,7 @@ public class DescribeAvailabilityZonesInRegionMockTest extends BaseEC2ApiMockTes
    public void failsOnAuthorizationErrorToAnyRegion() throws Exception {
       enqueueRegions("us-east-1", "eu-central-1");
       enqueueXml("us-east-1", "/availabilityZones.xml");
-      enqueue("eu-central-1", new MockResponse().setResponseCode(401));
+      enqueue("eu-central-1", new MockResponse.Builder().code(401).build());
 
       DescribeAvailabilityZonesInRegion supplier = new DescribeAvailabilityZonesInRegion(api(),
             supplyRegionIds("us-east-1", "eu-central-1"));

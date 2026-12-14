@@ -24,8 +24,8 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.Storage;
@@ -39,7 +39,7 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void testGetAllStorages() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storages.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storages.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -51,14 +51,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(storages.size() == 2);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAllStoragesReturning404() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -69,14 +69,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(storages.isEmpty());
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetStorage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storage.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storage.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -91,14 +91,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(storage.id(), id);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetNonExistingStorage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -110,14 +110,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertNull(storage);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testConnectStorageToServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storage-connect.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storage-connect.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -144,14 +144,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "16463317");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDisconnectStorageFromServer() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storage-disconnect.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storage-disconnect.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -170,14 +170,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "16463318");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testCreateStorage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storage-create.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storage-create.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -205,14 +205,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(storageId, "qswdefrg-qaws-qaws-defe-rgrgdsvcxbrh");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testUpdateStorage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storage-update.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storage-update.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -239,14 +239,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertEquals(requestId, "1234568");
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteStorage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/storage/storage-delete.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/storage/storage-delete.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -261,14 +261,14 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertTrue(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testDeleteNonExistingStorage() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setResponseCode(404));
+      server.enqueue(new MockResponse.Builder().code(404).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       StorageApi api = pbApi.storageApi();
@@ -280,7 +280,7 @@ public class StorageApiMockTest extends BaseProfitBricksMockTest {
          assertFalse(result);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

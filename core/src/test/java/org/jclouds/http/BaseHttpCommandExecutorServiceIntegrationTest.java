@@ -34,10 +34,10 @@ import java.net.URLDecoder;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.mockwebserver.Dispatcher;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.Dispatcher;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import okio.Buffer;
 
@@ -78,52 +78,52 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
 
    @Test
    public void testRequestFilter() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("test"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("test").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.downloadFilter("", "filterme");
 
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getHeader("filterme"), "filterme");
-         assertEquals(request.getHeader("test"), "test");
+         assertEquals(request.getHeaders().get("filterme"), "filterme");
+         assertEquals(request.getHeaders().get("test"), "test");
          assertEquals(result, "test");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetStringWithHeader() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("test"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("test").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.download("", "test");
 
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getHeader("test"), "test");
+         assertEquals(request.getHeaders().get("test"), "test");
          assertEquals(result, "test");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetString() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(XML));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(XML).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          assertEquals(client.download(""), XML);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetStringIsRetriedOnFailure() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500), new MockResponse().setBody(XML));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(), new MockResponse.Builder().body(XML).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.download("");
@@ -131,13 +131,13 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(result, XML);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetStringViaRequest() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(XML));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(XML).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          HttpResponse getStringResponse = client.invoke(HttpRequest.builder().method("GET")
@@ -145,7 +145,7 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(Strings2.toStringAndClose(getStringResponse.getPayload().openStream()).trim(), XML);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -156,51 +156,51 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
 
    @Test(dataProvider = "gets")
    public void testGetStringSynch(String uri) throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(XML));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(XML).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.synch(uri);
          RecordedRequest request = server.takeRequest();
-         assertTrue(URLDecoder.decode(request.getPath(), "UTF-8").endsWith(uri));
+         assertTrue(URLDecoder.decode(request.getTarget(), "UTF-8").endsWith(uri));
          assertEquals(result, XML);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetException() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.downloadException("", tail(1));
          assertEquals(result, "foo");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetSynchException() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.synchException("", "");
          assertEquals(result, "foo");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetStringRedirect() throws Exception {
-      MockWebServer redirectTarget = mockWebServer(new MockResponse().setBody(XML2));
-      redirectTarget.useHttps(sslSocketFactory(), false);
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(302).setHeader("Location",
-            redirectTarget.url("/").toString()));
+      MockWebServer redirectTarget = mockWebServer(new MockResponse.Builder().body(XML2).build());
+      redirectTarget.useHttps(sslSocketFactory());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(302).setHeader("Location",
+            redirectTarget.url("/").toString()).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.download("redirect");
@@ -209,17 +209,17 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(redirectTarget.getRequestCount(), 1);
       } finally {
          closeQuietly(client);
-         redirectTarget.shutdown();
-         server.shutdown();
+         redirectTarget.close();
+         server.close();
       }
    }
 
    @Test
    public void testGetBigFile() throws Exception {
       String constitutionsMd5 = base64().encode(oneHundredOneConstitutions.hash(md5()).asBytes());
-      MockResponse response = new MockResponse().addHeader("Content-MD5", constitutionsMd5)
+      MockResponse response = new MockResponse.Builder().addHeader("Content-MD5", constitutionsMd5)
             .addHeader("Content-type", "text/plain")
-            .setBody(new Buffer().readFrom(oneHundredOneConstitutions.openStream(), oneHundredOneConstitutions.size()));
+            .body(new Buffer().readFrom(oneHundredOneConstitutions.openStream(), oneHundredOneConstitutions.size())).build();
 
       MockWebServer server = mockWebServer(response, response);
       InputStream input = server.url("/101constitutions").url().openStream();
@@ -241,17 +241,17 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
       @Override
       public MockResponse dispatch(RecordedRequest request) throws InterruptedException {
          try {
-            MockResponse response = new MockResponse();
-            String expectedMd5 = request.getHeader("Content-MD5");
-            ByteSource body = ByteSource.wrap(request.getBody().readByteArray());
+            MockResponse.Builder response = new MockResponse.Builder();
+            String expectedMd5 = request.getHeaders().get("Content-MD5");
+            ByteSource body = ByteSource.wrap(request.getBody().toByteArray());
             String realMd5FromRequest = base64().encode(body.hash(md5()).asBytes());
             boolean matched = expectedMd5.equals(realMd5FromRequest);
             if (matched) {
                response.addHeader("x-Content-MD5", realMd5FromRequest);
             } else {
-               response.setResponseCode(500);
+               response.code(500);
             }
-            return response;
+            return response.build();
          } catch (IOException ex) {
             throw Throwables.propagate(ex);
          }
@@ -281,7 +281,7 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          payload.getContentMetadata().setContentLength(f.length());
          Multimap<String, String> headers = client.postPayloadAndReturnHeaders("", payload);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getHeader("Content-MD5"), strDigest);
+         assertEquals(request.getHeaders().get("Content-MD5"), strDigest);
          assertEquals(headers.get("x-Content-MD5"), ImmutableList.of(strDigest));
       } finally {
          if (payload != null) {
@@ -291,45 +291,45 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
             f.delete();
          }
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPost() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("fooPOST"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("fooPOST").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.post("", "foo");
          // Verify that the body is properly populated
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          assertEquals(result, "fooPOST");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testZeroLengthPost() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          client.postNothing("");
          assertEquals(server.getRequestCount(), 1);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "");
+         assertEquals(request.getBody().utf8(), "");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostIsRetriedOnFailure() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500),
-            new MockResponse().setBody("fooPOST"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(),
+            new MockResponse.Builder().body("fooPOST").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.post("", "foo");
@@ -337,21 +337,21 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(result, "fooPOST");
          // Verify that the body was properly sent in the two requests
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostRedirect() throws Exception {
-      MockWebServer redirectTarget = mockWebServer(new MockResponse().setBody("fooPOSTREDIRECT"));
-      redirectTarget.useHttps(sslSocketFactory(), false);
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(302).setHeader("Location",
-            redirectTarget.url("/").toString()));
+      MockWebServer redirectTarget = mockWebServer(new MockResponse.Builder().body("fooPOSTREDIRECT").build());
+      redirectTarget.useHttps(sslSocketFactory());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(302).setHeader("Location",
+            redirectTarget.url("/").toString()).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.post("redirect", "foo");
@@ -360,35 +360,35 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(redirectTarget.getRequestCount(), 1);
          // Verify that the body was populated after the redirect
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          request = redirectTarget.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
       } finally {
          closeQuietly(client);
-         redirectTarget.shutdown();
-         server.shutdown();
+         redirectTarget.close();
+         server.close();
       }
    }
 
    @Test
    public void testPostAsInputStream() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("fooPOST"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("fooPOST").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.postAsInputStream("", "foo");
          // Verify that the body is properly populated
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          assertEquals(result, "fooPOST");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostAsInputStreamDoesNotRetryOnFailure() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500), new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(), new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          client.postAsInputStream("", "foo");
@@ -397,30 +397,30 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(server.getRequestCount(), 1);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostBinder() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("fooPOSTJSON"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("fooPOSTJSON").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.postJson("", "foo");
          // Verify that the body is properly populated
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "{\"key\":\"foo\"}");
+         assertEquals(request.getBody().utf8(), "{\"key\":\"foo\"}");
          assertEquals(result, "fooPOSTJSON");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostContentDisposition() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().addHeader("x-Content-Disposition",
-            "attachment; filename=photo.jpg"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().addHeader("x-Content-Disposition",
+            "attachment; filename=photo.jpg").build());
       IntegrationTestClient client = client(server.url("/").toString());
       Payload payload = null;
       try {
@@ -430,20 +430,20 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          payload.getContentMetadata().setContentLength(body.size());
          Multimap<String, String> headers = client.postPayloadAndReturnHeaders("", payload);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getHeader("Content-Disposition"), "attachment; filename=photo.jpg");
+         assertEquals(request.getHeaders().get("Content-Disposition"), "attachment; filename=photo.jpg");
          assertEquals(headers.get("x-Content-Disposition"), ImmutableList.of("attachment; filename=photo.jpg"));
       } finally {
          if (payload != null) {
             payload.release();
          }
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostContentEncoding() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().addHeader("x-Content-Encoding", "gzip"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().addHeader("x-Content-Encoding", "gzip").build());
       IntegrationTestClient client = client(server.url("/").toString());
       Payload payload = null;
       try {
@@ -453,20 +453,20 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          payload.getContentMetadata().setContentLength(body.size());
          Multimap<String, String> headers = client.postPayloadAndReturnHeaders("", payload);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getHeader("Content-Encoding"), "gzip");
+         assertEquals(request.getHeaders().get("Content-Encoding"), "gzip");
          assertEquals(headers.get("x-Content-Encoding"), ImmutableList.of("gzip"));
       } finally {
          if (payload != null) {
             payload.release();
          }
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPostContentLanguage() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().addHeader("x-Content-Language", "mi, en"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().addHeader("x-Content-Language", "mi, en").build());
       IntegrationTestClient client = client(server.url("/").toString());
       Payload payload = null;
       try {
@@ -476,39 +476,39 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          payload.getContentMetadata().setContentLength(body.size());
          Multimap<String, String> headers = client.postPayloadAndReturnHeaders("", payload);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getHeader("Content-Language"), "mi, en");
+         assertEquals(request.getHeaders().get("Content-Language"), "mi, en");
          assertEquals(headers.get("x-Content-Language"), ImmutableList.of("mi, en"));
       } finally {
          if (payload != null) {
             payload.release();
          }
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPut() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody("fooPUT"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body("fooPUT").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.upload("", "foo");
          // Verify that the body is properly populated
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          assertEquals(result, "fooPUT");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPutRedirect() throws Exception {
-      MockWebServer redirectTarget = mockWebServer(new MockResponse().setBody("fooPUTREDIRECT"));
-      redirectTarget.useHttps(sslSocketFactory(), false);
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(302).setHeader("Location",
-            redirectTarget.url("/").toString()));
+      MockWebServer redirectTarget = mockWebServer(new MockResponse.Builder().body("fooPUTREDIRECT").build());
+      redirectTarget.useHttps(sslSocketFactory());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(302).setHeader("Location",
+            redirectTarget.url("/").toString()).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.upload("redirect", "foo");
@@ -517,35 +517,35 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(redirectTarget.getRequestCount(), 1);
          // Verify that the body was populated after the redirect
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          request = redirectTarget.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
       } finally {
          closeQuietly(client);
-         redirectTarget.shutdown();
-         server.shutdown();
+         redirectTarget.close();
+         server.close();
       }
    }
 
    @Test
    public void testZeroLengthPut() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          client.putNothing("");
          assertEquals(server.getRequestCount(), 1);
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "");
+         assertEquals(request.getBody().utf8(), "");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testPutIsRetriedOnFailure() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500),
-            new MockResponse().setBody("fooPUT"));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(),
+            new MockResponse.Builder().body("fooPUT").build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.upload("", "foo");
@@ -553,69 +553,69 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
          assertEquals(result, "fooPUT");
          // Verify that the body was properly sent in the two requests
          RecordedRequest request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
          request = server.takeRequest();
-         assertEquals(request.getBody().readUtf8(), "foo");
+         assertEquals(request.getBody().utf8(), "foo");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testHead() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          assertTrue(client.exists(""));
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testHeadIsRetriedOnServerError() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500), new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(), new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          assertTrue(client.exists(""));
          assertEquals(server.getRequestCount(), 2);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testHeadFailure() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(404));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(404).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          assertFalse(client.exists(""));
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testGetAndParseSax() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setBody(XML));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(XML).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          String result = client.downloadAndParse("");
          assertEquals(result, "whoppers");
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testInterruptThrottledGet() throws Exception {
       long timeoutMillis = 10 * 1000;
-      MockWebServer server = mockWebServer(new MockResponse().setBody(XML).throttleBody(XML.length() / 2, timeoutMillis, TimeUnit.MILLISECONDS));
+      MockWebServer server = mockWebServer(new MockResponse.Builder().body(XML).throttleBody(XML.length() / 2, timeoutMillis, TimeUnit.MILLISECONDS).build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          HttpResponse response = client.invoke(HttpRequest.builder()
@@ -630,11 +630,11 @@ public abstract class BaseHttpCommandExecutorServiceIntegrationTest extends Base
       } finally {
          closeQuietly(client);
          try {
-            server.shutdown();
-         } catch (IOException ex) {
-            // MockWebServer 2.1.0 introduces an active wait for its executor termination.
-            // That active wait is a hardcoded value and throws an IOE if the executor has not
-            // terminated in that timeout. It is safe to ignore this exception (related to how
+            server.close();
+         } catch (AssertionError ex) {
+            // MockWebServer waits for its executor termination with a hardcoded timeout
+            // and throws an AssertionError if the executor has not terminated in that
+            // timeout. It is safe to ignore this exception (related to how
             // throttling works internally in MWS), as the functionality has been properly verified.
          }
       }

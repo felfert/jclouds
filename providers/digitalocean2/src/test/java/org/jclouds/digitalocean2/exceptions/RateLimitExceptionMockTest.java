@@ -24,7 +24,7 @@ import static org.testng.Assert.fail;
 
 import java.util.Properties;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.digitalocean2.internal.BaseDigitalOcean2ApiMockTest;
 import org.testng.annotations.Test;
@@ -45,8 +45,8 @@ public class RateLimitExceptionMockTest extends BaseDigitalOcean2ApiMockTest {
                                                                // hour from now
       long millisToReset = millisUntilNextAvailableRequest(reset);
 
-      server.enqueue(new MockResponse().setResponseCode(429).addHeader("RateLimit-Limit", "5000")
-            .addHeader("RateLimit-Remaining", "1235").addHeader("RateLimit-Reset", String.valueOf(reset)));
+      server.enqueue(new MockResponse.Builder().code(429).addHeader("RateLimit-Limit", "5000")
+            .addHeader("RateLimit-Remaining", "1235").addHeader("RateLimit-Reset", String.valueOf(reset)).build());
 
       try {
          api.keyApi().list();

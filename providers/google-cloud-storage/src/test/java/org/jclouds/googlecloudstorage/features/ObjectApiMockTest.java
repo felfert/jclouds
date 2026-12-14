@@ -22,8 +22,8 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.assertFalse;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.googlecloudstorage.domain.DomainResourceReferences.DestinationPredefinedAcl;
 import org.jclouds.googlecloudstorage.domain.DomainResourceReferences.PredefinedAcl;
@@ -97,7 +97,7 @@ public class ObjectApiMockTest extends BaseGoogleCloudStorageApiMockTest {
       assertEquals(objectApi().getObject("test", "file_name", options),
             new ParseGoogleCloudStorageObject().expected());
       RecordedRequest request = assertSent(server, "GET", "/storage/v1/b/test/o/file_name?ifGenerationMatch=1000");
-      assertEquals(request.getHeader("Range"), "bytes=0-1023");
+      assertEquals(request.getHeaders().get("Range"), "bytes=0-1023");
    }
 
    public void simpleUpload() throws Exception {
@@ -117,12 +117,12 @@ public class ObjectApiMockTest extends BaseGoogleCloudStorageApiMockTest {
 
       RecordedRequest request = assertSent(server, "POST", "/upload/storage/v1/b/bucket_name/o" +
          "?uploadType=media&name=new_object&predefinedAcl=publicReadWrite", null);
-      assertEquals(request.getHeader("Content-Type"), "text/plain");
-      assertEquals(request.getBody().readUtf8(), testPayload);
+      assertEquals(request.getHeaders().get("Content-Type"), "text/plain");
+      assertEquals(request.getBody().utf8(), testPayload);
    }
 
    public void delete() throws Exception {
-      server.enqueue(new MockResponse());
+      server.enqueue(new MockResponse.Builder().build());
 
       // TODO: Should this be returning True on not found?
       assertTrue(objectApi().deleteObject("test", "object_name"));
@@ -130,7 +130,7 @@ public class ObjectApiMockTest extends BaseGoogleCloudStorageApiMockTest {
    }
 
    public void delete_encoded() throws Exception {
-      server.enqueue(new MockResponse());
+      server.enqueue(new MockResponse.Builder().build());
 
       // TODO: Should this be returning True on not found?
       assertTrue(objectApi().deleteObject("test", Strings2.urlEncode("dir/object name")));
@@ -272,7 +272,7 @@ public class ObjectApiMockTest extends BaseGoogleCloudStorageApiMockTest {
             new ParseGoogleCloudStorageObject().expected());
 
       RecordedRequest request = assertSent(server, "POST", "/upload/storage/v1/b/bucket_name/o?uploadType=multipart", null);
-      assertTrue(request.getBody().readUtf8().contains(testPayload));
+      assertTrue(request.getBody().utf8().contains(testPayload));
 
       //TODO: this should be a more robust assertion about the formatting of the payload
    }

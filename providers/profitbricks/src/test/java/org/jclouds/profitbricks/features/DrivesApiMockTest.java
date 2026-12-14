@@ -18,8 +18,8 @@ package org.jclouds.profitbricks.features;
 
 import static org.testng.Assert.assertNotNull;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.profitbricks.ProfitBricksApi;
 import org.jclouds.profitbricks.domain.Drive;
@@ -32,7 +32,7 @@ public class DrivesApiMockTest extends BaseProfitBricksMockTest {
    @Test
    public void addRomDriveToServerTest() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/drives/drives-add.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/drives/drives-add.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DrivesApi api = pbApi.drivesApi();
@@ -54,14 +54,14 @@ public class DrivesApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(requestId);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void removeRomDriveFromServerTest() throws Exception {
       MockWebServer server = mockWebServer();
-      server.enqueue(new MockResponse().setBody(payloadFromResource("/drives/drives-remove.xml")));
+      server.enqueue(new MockResponse.Builder().body(payloadFromResource("/drives/drives-remove.xml")).build());
 
       ProfitBricksApi pbApi = api(server.url(rootUrl).url());
       DrivesApi api = pbApi.drivesApi();
@@ -76,7 +76,7 @@ public class DrivesApiMockTest extends BaseProfitBricksMockTest {
          assertNotNull(requestId);
       } finally {
          pbApi.close();
-         server.shutdown();
+         server.close();
       }
    }
 }

@@ -53,7 +53,7 @@ public class VirtualNetworkGatewayApiMockTest extends BaseAzureComputeApiMockTes
    private static final String PUBLIC_IP = "/subscriptions/SUBSCRIPTIONID/resourceGroups/rg-virtualnetworkgatewayapilivetest-nacx/providers/Microsoft.Network/publicIPAddresses/myvirtualgw-publicip";
 
    public void createOrUpdateVirtualNetworkGateway() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualnetworkgatewaycreate.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/virtualnetworkgatewaycreate.json").newBuilder().code(200).build());
       VirtualNetworkGatewayApi gwapi = api.getVirtualNetworkGatewayApi(resourcegroup);
 
       IpConfigurationProperties ipprops = IpConfigurationProperties.builder(IpAllocationMethod.Dynamic)
@@ -78,7 +78,7 @@ public class VirtualNetworkGatewayApiMockTest extends BaseAzureComputeApiMockTes
    }
 
    public void getVirtualNetworkGateway() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualnetworkgatewayget.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/virtualnetworkgatewayget.json").newBuilder().code(200).build());
       VirtualNetworkGatewayApi gwapi = api.getVirtualNetworkGatewayApi(resourcegroup);
 
       VirtualNetworkGateway gw = gwapi.get(name);
@@ -106,7 +106,7 @@ public class VirtualNetworkGatewayApiMockTest extends BaseAzureComputeApiMockTes
    }
 
    public void listVirtualNetworkGateways() throws InterruptedException {
-      server.enqueue(jsonResponse("/virtualnetworkgatewaylist.json").setResponseCode(200));
+      server.enqueue(jsonResponse("/virtualnetworkgatewaylist.json").newBuilder().code(200).build());
       VirtualNetworkGatewayApi gwapi = api.getVirtualNetworkGatewayApi(resourcegroup);
 
       List<VirtualNetworkGateway> gws = gwapi.list();

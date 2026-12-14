@@ -28,8 +28,8 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Map;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.io.Payload;
 import org.jclouds.io.Payloads;
@@ -62,8 +62,8 @@ public final class MultipartApiMockTest {
 
    public void testStartLargeFile() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/start_large_file_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/start_large_file_response.json")).build());
 
       try {
          MultipartApi api = api(server.url("/").toString(), "b2").getMultipartApi();
@@ -80,14 +80,14 @@ public final class MultipartApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_start_large_file", "/start_large_file_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testCancelLargeFile() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/cancel_large_file_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/cancel_large_file_response.json")).build());
 
       try {
          MultipartApi api = api(server.url("/").toString(), "b2").getMultipartApi();
@@ -101,14 +101,14 @@ public final class MultipartApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_cancel_large_file", "/cancel_large_file_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testFinishLargeFile() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/finish_large_file_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/finish_large_file_response.json")).build());
       Collection<String> sha1 = ImmutableList.of(
             "0000000000000000000000000000000000000000",
             "ffffffffffffffffffffffffffffffffffffffff");
@@ -131,14 +131,14 @@ public final class MultipartApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_finish_large_file", "/finish_large_file_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testGetUploadPartUrl() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/get_upload_part_url_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/get_upload_part_url_response.json")).build());
 
       try {
          MultipartApi api = api(server.url("/").toString(), "b2").getMultipartApi();
@@ -151,13 +151,13 @@ public final class MultipartApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_get_upload_part_url", "/get_upload_part_url_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testUploadPart() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/upload_part_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/upload_part_response.json")).build());
 
       try {
          MultipartApi api = api(server.url("/").toString(), "b2").getMultipartApi();
@@ -174,14 +174,14 @@ public final class MultipartApiMockTest {
          assertThat(server.getRequestCount()).isEqualTo(1);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_upload_part/4a48fe8875c6214145260818/c001_v0001007_t0042");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListParts() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/list_parts_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/list_parts_response.json")).build());
 
       try {
          MultipartApi api = api(server.url("/").toString(), "b2").getMultipartApi();
@@ -214,14 +214,14 @@ public final class MultipartApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_list_parts", "/list_parts_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void testListUnfinishedLargeFiles() throws Exception {
       MockWebServer server = createMockWebServer();
-      server.enqueue(new MockResponse().setBody(stringFromResource("/authorize_account_response.json")));
-      server.enqueue(new MockResponse().setBody(stringFromResource("/list_unfinished_large_files_response.json")));
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/authorize_account_response.json")).build());
+      server.enqueue(new MockResponse.Builder().body(stringFromResource("/list_unfinished_large_files_response.json")).build());
 
       try {
          MultipartApi api = api(server.url("/").toString(), "b2").getMultipartApi();
@@ -242,7 +242,7 @@ public final class MultipartApiMockTest {
          assertAuthentication(server);
          assertRequest(server.takeRequest(), "POST", "/b2api/v2/b2_list_unfinished_large_files", "/list_unfinished_large_files_request.json");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 }

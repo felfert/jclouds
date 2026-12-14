@@ -62,7 +62,7 @@ public class ResourceGroupApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testCreateResourceGroup() throws InterruptedException {
-      server.enqueue(jsonResponse("/resourcegroup.json").setStatus("HTTP/1.1 201 Created"));
+      server.enqueue(jsonResponse("/resourcegroup.json").newBuilder().status("HTTP/1.1 201 Created").build());
 
       ImmutableMap<String, String> tags = ImmutableMap.<String, String>builder().put("tagname1", "tagvalue1").build();
 
@@ -78,7 +78,7 @@ public class ResourceGroupApiMockTest extends BaseAzureComputeApiMockTest {
    }
 
    public void testCreateResourceGroupWithNoTag() throws InterruptedException {
-      server.enqueue(jsonResponse("/resourcegroup.json").setStatus("HTTP/1.1 201 Created"));
+      server.enqueue(jsonResponse("/resourcegroup.json").newBuilder().status("HTTP/1.1 201 Created").build());
 
       ResourceGroup resourceGroup = api.getResourceGroupApi().create("jcloudstest", "West US", null);
 

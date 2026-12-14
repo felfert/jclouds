@@ -26,8 +26,8 @@ import java.util.Properties;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.http.BaseMockWebServerTest;
 import org.jclouds.http.okhttp.config.OkHttpCommandExecutorServiceModule;
@@ -65,16 +65,16 @@ public class BaseDockerMockTest extends BaseMockWebServerTest {
    protected RecordedRequest assertSent(MockWebServer server, String method, String path) throws InterruptedException {
       RecordedRequest request = server.takeRequest();
       assertThat(request.getMethod()).isEqualTo(method);
-      assertThat(request.getPath()).isEqualTo("/v" + API_VERSION + path);
-      assertThat(request.getHeader(HttpHeaders.ACCEPT)).isEqualTo(MediaType.APPLICATION_JSON);
+      assertThat(request.getTarget()).isEqualTo("/v" + API_VERSION + path);
+      assertThat(request.getHeaders().get(HttpHeaders.ACCEPT)).isEqualTo(MediaType.APPLICATION_JSON);
       return request;
    }
 
    protected RecordedRequest assertSent(MockWebServer server, String method, String path, String json)
            throws InterruptedException {
       RecordedRequest request = assertSent(server, method, path);
-      assertEquals(request.getHeader("Content-Type"), APPLICATION_JSON);
-      assertEquals(parser.parse(request.getBody().readUtf8()), parser.parse(json));
+      assertEquals(request.getHeaders().get("Content-Type"), APPLICATION_JSON);
+      assertEquals(parser.parse(request.getBody().utf8()), parser.parse(json));
       return request;
    }
 

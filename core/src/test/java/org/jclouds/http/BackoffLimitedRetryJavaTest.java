@@ -23,8 +23,8 @@ import static org.testng.Assert.fail;
 
 import java.util.Properties;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
 
 import org.jclouds.http.config.JavaUrlHttpCommandExecutorServiceModule;
 import org.testng.annotations.Test;
@@ -58,27 +58,27 @@ public class BackoffLimitedRetryJavaTest extends BaseMockWebServerTest {
 
    @Test
    public void testNoRetriesSuccessful() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          client.download("");
          assertEquals(server.getRequestCount(), 1);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testSingleRetrySuccessful() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse().setResponseCode(500), new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().code(500).build(), new MockResponse.Builder().build());
       IntegrationTestClient client = client(server.url("/").toString());
       try {
          client.download("");
          assertEquals(server.getRequestCount(), 2);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -86,9 +86,9 @@ public class BackoffLimitedRetryJavaTest extends BaseMockWebServerTest {
    public void testMaximumRetriesSuccessful() throws Exception {
       MockWebServer server = mockWebServer();
       for (int i = 0; i < maxRetries - 1; i++) {
-         server.enqueue(new MockResponse().setResponseCode(500));
+         server.enqueue(new MockResponse.Builder().code(500).build());
       }
-      server.enqueue(new MockResponse());
+      server.enqueue(new MockResponse.Builder().build());
 
       IntegrationTestClient client = client(server.url("/").toString());
       try {
@@ -96,7 +96,7 @@ public class BackoffLimitedRetryJavaTest extends BaseMockWebServerTest {
          assertEquals(server.getRequestCount(), maxRetries);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -104,7 +104,7 @@ public class BackoffLimitedRetryJavaTest extends BaseMockWebServerTest {
    public void testMaximumRetriesExceeded() throws Exception {
       MockWebServer server = mockWebServer();
       for (int i = 0; i <= maxRetries; i++) {
-         server.enqueue(new MockResponse().setResponseCode(500));
+         server.enqueue(new MockResponse.Builder().code(500).build());
       }
 
       IntegrationTestClient client = client(server.url("/").toString());
@@ -117,15 +117,15 @@ public class BackoffLimitedRetryJavaTest extends BaseMockWebServerTest {
          assertEquals(server.getRequestCount(), maxRetries + 1);
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 
    @Test
    public void testInterleavedSuccessesAndFailures() throws Exception {
-      MockWebServer server = mockWebServer(new MockResponse(), new MockResponse());
+      MockWebServer server = mockWebServer(new MockResponse.Builder().build(), new MockResponse.Builder().build());
       for (int i = 0; i <= maxRetries; i++) {
-         server.enqueue(new MockResponse().setResponseCode(500));
+         server.enqueue(new MockResponse.Builder().code(500).build());
       }
 
       IntegrationTestClient client = client(server.url("/").toString());
@@ -142,7 +142,7 @@ public class BackoffLimitedRetryJavaTest extends BaseMockWebServerTest {
          }
       } finally {
          closeQuietly(client);
-         server.shutdown();
+         server.close();
       }
    }
 

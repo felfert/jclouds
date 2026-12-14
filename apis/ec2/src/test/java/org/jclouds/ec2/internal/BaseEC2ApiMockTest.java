@@ -28,9 +28,9 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.Constants;
 import org.jclouds.ContextBuilder;
@@ -84,7 +84,7 @@ public class BaseEC2ApiMockTest {
    @AfterMethod(alwaysRun = true)
    public void stop() throws IOException {
       for (MockWebServer server : regionToServers.values()) {
-         server.shutdown();
+         server.close();
       }
    }
 
@@ -110,12 +110,12 @@ public class BaseEC2ApiMockTest {
       }
       describeRegionsResponse.append("</DescribeRegionsResponse>");
       enqueue(DEFAULT_REGION,
-            new MockResponse().addHeader(CONTENT_TYPE, APPLICATION_XML).setBody(describeRegionsResponse.toString()));
+            new MockResponse.Builder().addHeader(CONTENT_TYPE, APPLICATION_XML).body(describeRegionsResponse.toString()).build());
    }
 
    protected void enqueueXml(String region, String resource) {
       enqueue(region,
-            new MockResponse().addHeader(CONTENT_TYPE, APPLICATION_XML).setBody(stringFromResource(resource)));
+            new MockResponse.Builder().addHeader(CONTENT_TYPE, APPLICATION_XML).body(stringFromResource(resource)).build());
    }
 
    protected String stringFromResource(String resourceName) {
@@ -130,8 +130,8 @@ public class BaseEC2ApiMockTest {
    protected RecordedRequest assertPosted(String region, String postParams) throws InterruptedException {
       RecordedRequest request = regionToServers.get(region).takeRequest();
       assertEquals(request.getMethod(), "POST");
-      assertEquals(request.getPath(), "/");
-      assertEquals(request.getBody().readUtf8().replaceAll("&Signature.*", ""), postParams);
+      assertEquals(request.getTarget(), "/");
+      assertEquals(request.getBody().utf8().replaceAll("&Signature.*", ""), postParams);
       return request;
    }
 }

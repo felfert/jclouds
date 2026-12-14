@@ -26,7 +26,7 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
-import okhttp3.mockwebserver.MockResponse;
+import mockwebserver3.MockResponse;
 
 import org.jclouds.aws.AWSResponseException;
 import org.jclouds.aws.ec2.domain.Route;
@@ -42,7 +42,7 @@ public class RouteTableApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void describeRouteTables() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
       final ImmutableList<RouteTable> routeTables = routeTableApi().describeRouteTables(DEFAULT_REGION).toList();
 
       assertTrue(routeTables.isEmpty(), "Returned " + routeTables.size() + " results for 404 response: " + routeTables);
@@ -154,7 +154,7 @@ public class RouteTableApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deleteRouteTableNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
       final boolean deleted = routeTableApi().deleteRouteTable(DEFAULT_REGION, "rtb-8bda6cef");
       assertFalse(deleted, "Non-existent table reported as successfully deleted");
       assertPosted(DEFAULT_REGION, "Action=DescribeRegions");
@@ -172,7 +172,7 @@ public class RouteTableApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void associateRouteTableNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
       final String associationId = routeTableApi().associateRouteTable(DEFAULT_REGION, "rtb-8c95c0eb", "subnet-6986410e");
       assertNull(associationId, "Returned id for non-existent route table: " + associationId);
       assertPosted(DEFAULT_REGION, "Action=DescribeRegions");
@@ -203,7 +203,7 @@ public class RouteTableApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void disassociateRouteTableNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
       final boolean result = routeTableApi().disassociateRouteTable(DEFAULT_REGION, "rtbassoc-fb7fed9d");
       assertFalse(result, "Non-existent table reported as successfully disassociated");
       assertPosted(DEFAULT_REGION, "Action=DescribeRegions");
@@ -248,7 +248,7 @@ public class RouteTableApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void replaceRoute() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
       final boolean created = routeTableApi().replaceRoute(DEFAULT_REGION, "rtb-a77f2ac0",
          gatewayId("vgw-1d00376e").destinationCidrBlock("172.18.19.0/24"));
       assertFalse(created, "Reported successful replace of route in non-existent route table");
@@ -283,7 +283,7 @@ public class RouteTableApiMockTest extends BaseAWSEC2ApiMockTest {
 
    public void deleteRouteNotFound() throws Exception {
       enqueueRegions(DEFAULT_REGION);
-      enqueue(DEFAULT_REGION, new MockResponse().setResponseCode(404));
+      enqueue(DEFAULT_REGION, new MockResponse.Builder().code(404).build());
       final boolean deleted = routeTableApi().deleteRoute(DEFAULT_REGION, "rtb-a77f2ac0",
          destinationCidrBlock("172.18.19.0/24"));
       assertFalse(deleted, "Reported successful delete of route in non-existent route table");

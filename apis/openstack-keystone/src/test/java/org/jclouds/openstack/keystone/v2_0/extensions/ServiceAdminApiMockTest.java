@@ -21,9 +21,9 @@ import static org.testng.Assert.assertNotNull;
 
 import java.util.Set;
 
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
+import mockwebserver3.MockResponse;
+import mockwebserver3.MockWebServer;
+import mockwebserver3.RecordedRequest;
 
 import org.jclouds.collect.PagedIterable;
 import org.jclouds.openstack.keystone.v2_0.KeystoneApi;
@@ -50,10 +50,10 @@ public class ServiceAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> 
 
    public void listServices() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/service_list_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/service_list_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -70,16 +70,16 @@ public class ServiceAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> 
          assertEquals(services.concat().toSet(), expectedServices);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void listServicesPage() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/service_list_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/service_list_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -96,16 +96,16 @@ public class ServiceAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> 
          assertEquals(services.toSet(), expectedServices);
 
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void createService() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(201).setBody(
-            stringFromResource("/service_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(201).body(
+            stringFromResource("/service_create_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -121,21 +121,21 @@ public class ServiceAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> 
          assertExtensions(server);
          RecordedRequest createServiceRequest = server.takeRequest();
          assertEquals(createServiceRequest.getRequestLine(), "POST /OS-KSADM/services HTTP/1.1");
-         String bodyRequest = createServiceRequest.getBody().readUtf8();
+         String bodyRequest = createServiceRequest.getBody().utf8();
          assertEquals(
                bodyRequest,
                "{\"OS-KSADM:service\":{\"name\":\"jclouds-service-test\",\"type\":\"jclouds-service-type\",\"description\":\"jclouds-service-description\"}}");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void getService() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(200).setBody(
-            stringFromResource("/service_create_response.json"))));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(200).body(
+            stringFromResource("/service_create_response.json")).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -154,15 +154,15 @@ public class ServiceAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> 
          assertEquals(service.getId(), "s1000");
          assertEquals(service.getName(), "jclouds-service-test");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
    public void deleteService() throws Exception {
       MockWebServer server = mockOpenStackServer();
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/access_version_uids.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setBody(stringFromResource("/admin_extensions.json"))));
-      server.enqueue(addCommonHeaders(new MockResponse().setResponseCode(204)));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/access_version_uids.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().body(stringFromResource("/admin_extensions.json")).build()));
+      server.enqueue(addCommonHeaders(new MockResponse.Builder().code(204).build()));
 
       try {
          KeystoneApi keystoneApi = api(server.url("/").toString(), "openstack-keystone");
@@ -175,7 +175,7 @@ public class ServiceAdminApiMockTest extends BaseOpenStackMockTest<KeystoneApi> 
          RecordedRequest updateServiceRequest = server.takeRequest();
          assertEquals(updateServiceRequest.getRequestLine(), "DELETE /OS-KSADM/services/s1000 HTTP/1.1");
       } finally {
-         server.shutdown();
+         server.close();
       }
    }
 
