@@ -90,6 +90,17 @@ public class BindToXMLPayloadTest {
       assertThat(obj.getElem()).isEqualTo("foo");
    }
 
+   @Test
+   public void testJAXBParserIgnoresExternalEntities() throws Exception {
+      java.io.File secret = java.io.File.createTempFile("xxe", ".txt");
+      secret.deleteOnExit();
+      java.nio.file.Files.write(secret.toPath(), "SECRET".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      String input = "<?xml version=\"1.0\"?><!DOCTYPE test [<!ENTITY xxe SYSTEM \"" + secret.toURI()
+            + "\">]><test><elem>foo&xxe;</elem></test>";
+      TestJAXBDomain obj = xml.fromXML(input, TestJAXBDomain.class);
+      assertThat(obj.getElem()).isEqualTo("foo");
+   }
+
    @XmlRootElement(name = "test")
    public static class TestJAXBDomain {
       private String elem;

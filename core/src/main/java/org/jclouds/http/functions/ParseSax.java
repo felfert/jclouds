@@ -37,6 +37,8 @@ import org.jclouds.rest.InvocationContext;
 import org.jclouds.rest.internal.GeneratedHttpRequest;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xml.sax.SAXNotRecognizedException;
+import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
@@ -65,6 +67,18 @@ public class ParseSax<T> implements Function<HttpResponse, T>, InvocationContext
    public ParseSax(XMLReader parser, HandlerWithResult<T> handler) {
       this.parser = checkNotNull(parser, "parser");
       this.handler = checkNotNull(handler, "handler");
+      // Never resolve external entities or DTDs (XXE).
+      try {
+         parser.setFeature("http://xml.org/sax/features/external-general-entities", false);
+         parser.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+      } catch (SAXNotRecognizedException | SAXNotSupportedException e) {
+         throw new IllegalStateException("XML parser cannot disable external entities", e);
+      }
+      try {
+         parser.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+      } catch (SAXNotRecognizedException | SAXNotSupportedException e) {
+         // not a Xerces-based parser; external entities are already disabled
+      }
    }
 
    public T apply(HttpResponse from) {

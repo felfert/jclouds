@@ -131,4 +131,30 @@ public class ParseSaxTest extends BaseHandlerTest {
          assertEquals(e.getCause(), input);
       }
    }
+
+   public static class TextHandler extends ParseSax.HandlerWithResult<String> {
+      private final StringBuilder text = new StringBuilder();
+
+      @Override
+      public void characters(char[] ch, int start, int length) {
+         text.append(ch, start, length);
+      }
+
+      @Override
+      public String getResult() {
+         return text.toString();
+      }
+   }
+
+   @Test
+   public void testExternalEntitiesAreNotResolved() throws Exception {
+      java.io.File secret = java.io.File.createTempFile("xxe", ".txt");
+      secret.deleteOnExit();
+      java.nio.file.Files.write(secret.toPath(), "SECRET".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      String xml = "<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY xxe SYSTEM \"" + secret.toURI()
+            + "\">]><r>foo&xxe;</r>";
+      ParseSax<String> parser = factory.create(new TextHandler());
+      assertEquals(parser.parse(new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8))),
+            "foo");
+   }
 }
