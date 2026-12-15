@@ -1,3 +1,61 @@
+### Version 2.7.6
+- Port jclouds-okhttp to OkHttp 5 (now depends on okhttp-jvm and okio-jvm)
+- jclouds-okhttp: Refuse https URLs on a CLEARTEXT-only client before connecting
+- openstack-nova: Log gzipped userData as "<gzipped data (N bytes)>" instead of raw bytes
+- digitalocean2: Log userData as text instead of raw bytes
+- Enable annotation processing explicitly (-proc:full), needed for building with JDK 23+
+- Add auto-value-annotations (split out of auto-value since AutoValue 1.6)
+- Switch from org.osgi:org.osgi.core to org.osgi:osgi.core, drop unused osgi.cmpn
+- Fix modernizer 3.5.0 violations
+- Migrate tests from okhttp3.mockwebserver to mockwebserver3
+- Fix tests for TestNG 7.12 and surefire 3.6+
+- Bump up okhttp from 4.12.0 to 5.5.1
+- Bump up okio from 3.16.3 to 3.18.2
+- Bump up sshj from 0.27.0 to 0.50.0
+- Bump up bouncycastle from 1.81 to 1.87
+- Bump up slf4j-api from 1.7.2 to 2.0.20
+- Bump up log4j from 2.17.2 to 2.26.1
+- Bump up gson from 2.13.1 to 2.15.0
+- Bump up joda-time from 2.1 to 2.15.2
+- Bump up snakeyaml from 2.5 to 2.7
+- Bump up jakarta.xml.bind-api from 4.0.2 to 4.0.6
+- Bump up jakarta.ws.rs-api from 3.0.0 to 4.0.0
+- Bump up jakarta.annotation-api from 2.0.0 to 3.0.0
+- Bump up jakarta.inject-api from 2.0.1 to 2.0.1.MR
+- Bump up jsr305 from 1.3.9 to 3.0.2
+- Bump up auto-value from 1.5.4 to 1.11.1
+- Bump up osgi.core from 6.0.0 to 8.0.0
+- Bump up spotbugs-annotations from 3.1.3 to 4.10.5
+- Bump up testng from 7.5.1 to 7.12.0
+- Bump up assertj-core from 3.23.1 to 3.27.7
+- Bump up assertj-guava from 1.3.0 to 3.27.7
+- Bump up easymock from 5.5.0 to 5.7.0
+- Bump up logback from 1.5.16 to 1.6.8
+- Bump up jetty from 9.4.56.v20240826 to 12.1.16
+- Bump up shrinkwrap-depchain from 1.2.6 to 2.0.1.Final
+- Bump up parent from 1.12 to 1.16
+- Bump up maven-compiler-plugin from 3.8.0 to 3.16.0
+- Bump up maven-surefire-plugin from 3.1.0 to 3.7.0
+- Bump up maven-jar-plugin from 3.4.2 to 3.5.1
+- Bump up maven-javadoc-plugin from 3.3.1 to 3.12.0
+- Bump up maven-source-plugin from 3.2.1 to 3.4.0
+- Bump up maven-resources-plugin from 3.3.1 to 3.5.0
+- Bump up maven-assembly-plugin from 3.3.0 to 3.8.0
+- Bump up maven-archetype-plugin from 3.2.0 to 3.4.1
+- Bump up maven-install-plugin from 2.4 to 3.2.0
+- Bump up maven-deploy-plugin from 2.7 to 3.2.0
+- Bump up maven-release-plugin from 3.0.0-M7 to 3.3.1
+- Bump up maven-remote-resources-plugin from 1.7.0 to 3.3.0
+- Bump up maven-checkstyle-plugin from 3.0.0 to 3.6.0
+- Bump up apache-rat-plugin from 0.12 to 0.18
+- Bump up build-helper-maven-plugin from 3.6.1 to 3.9.0
+- Bump up spotbugs-maven-plugin from 3.1.3 to 4.10.5.0
+- Bump up modernizer-maven-plugin from 3.1.0 to 3.5.0
+- Bump up animal-sniffer-maven-plugin from 1.20 to 1.30.0
+- Replace dependabot by renovate
+- CI: Build and security scan on Java 25 (was 17), resolve dependencies through a Maven mirror
+- CI: PR check workflow with failure mail (subject includes PR number and title)
+- CI: Bump up actions/checkout from 5 to 7, actions/setup-java from 5 to 6
 ### Version 2.7.5
 - Replace bcprov-ext-jdk18on 1.78 by bcprov-jdk18on 1.81
 - Bunp shrinkwrap-depchain to 1.2.6
