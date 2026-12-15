@@ -1,3 +1,5 @@
+### Version 2.7.7
+- Disable external entity resolution in XML parsing (XXE)
 ### Version 2.7.6
 - Port jclouds-okhttp to OkHttp 5 (now depends on okhttp-jvm and okio-jvm)
 - jclouds-okhttp: Refuse https URLs on a CLEARTEXT-only client before connecting
