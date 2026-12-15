@@ -58,6 +58,11 @@
       <scope>provided</scope>
     </dependency>
     <dependency>
+      <groupId>com.google.auto.value</groupId>
+      <artifactId>auto-value-annotations</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <groupId>com.github.felfert.jclouds.api</groupId>
       <artifactId>ec2</artifactId>
       <version>${project.version}</version>
