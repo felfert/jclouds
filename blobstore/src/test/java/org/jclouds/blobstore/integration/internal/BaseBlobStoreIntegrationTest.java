@@ -106,9 +106,9 @@ public class BaseBlobStoreIntegrationTest extends BaseViewLiveTest<BlobStoreCont
     * There are a lot of retries here mainly from experience running inside amazon EC2.
     */
    @BeforeSuite(groups = { "integration", "live" })
-   public void setUpResourcesForAllThreads(ITestContext testContext) throws Exception {
+   public void setUpResourcesForAllThreads() throws Exception {
       setupContext();
-      createContainersSharedByAllThreads(view, testContext);
+      createContainersSharedByAllThreads(view);
       view.close();
       view = null;
    }
@@ -150,8 +150,7 @@ public class BaseBlobStoreIntegrationTest extends BaseViewLiveTest<BlobStoreCont
 
    private static volatile boolean initialized = false;
 
-   protected void createContainersSharedByAllThreads(BlobStoreContext context, ITestContext testContext)
-         throws Exception {
+   protected void createContainersSharedByAllThreads(BlobStoreContext context) throws Exception {
       while (!initialized) {
          synchronized (BaseBlobStoreIntegrationTest.class) {
             if (!initialized) {
@@ -179,7 +178,6 @@ public class BaseBlobStoreIntegrationTest extends BaseViewLiveTest<BlobStoreCont
                   }
                }
                awaitConsistency();
-               testContext.setAttribute("containerNames", containerNames);
                System.err.printf("*** containers to test: %s%n", containerNames);
                // careful not to keep too many files open
                context.close();

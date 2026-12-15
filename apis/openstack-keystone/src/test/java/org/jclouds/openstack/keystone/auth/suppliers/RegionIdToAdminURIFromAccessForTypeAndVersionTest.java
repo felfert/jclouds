@@ -73,9 +73,9 @@ public class RegionIdToAdminURIFromAccessForTypeAndVersionTest {
       assertEquals(Maps.transformValues(factory.createForApiTypeAndVersion("identity", "2.0").get(), Suppliers
                .<URI> supplierFunction()), ImmutableMap.of("region-a.geo-1", URI.create("https://csnode.jclouds.org:35357/v2.0/")));
       Map<String, URI> map = Maps.newLinkedHashMap();
-      map.put("region-a.geo-1", null);
-      map.put("region-b.geo-1", null);
-      map.put("region-c.geo-1", null);
+      map.put("az-1.region-a.geo-1", null);
+      map.put("az-2.region-a.geo-1", null);
+      map.put("az-3.region-a.geo-1", null);
       assertEquals(Maps.transformValues(factory.createForApiTypeAndVersion("compute", "2").get(), Suppliers
                .<URI> supplierFunction()), map);
    }
