@@ -184,7 +184,9 @@ public class DigitalOcean2TemplateOptions extends TemplateOptions implements Clo
          toString.add("sshKeyIds", sshKeyIds);
       }
       toString.add("autoCreateKeyPair", autoCreateKeyPair);
-      toString.add("userData", userData);
+      if (userData != null) {
+         toString.add("userData", new String(userData));
+      }
       return toString;
    }
 

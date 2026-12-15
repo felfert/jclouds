@@ -137,6 +137,14 @@ public class CreateServerOptions implements MapBinder {
    }
 
    protected String formatPossiblyGzipped(final byte [] data) {
+      return formatUserData(data);
+   }
+
+   /**
+    * Formats user data for logging: gzipped data is replaced by a short
+    * description, anything else is shown as text.
+    */
+   public static String formatUserData(final byte [] data) {
       if (data.length > 10 && data[0] == 31 && data[1] == -117) {
          return String.format("<gzipped data (%d bytes)>", data.length);
       }

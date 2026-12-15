@@ -131,7 +131,7 @@ public class NovaTemplateOptions extends TemplateOptions implements Cloneable {
       if (generateKeyPair)
          toString.add("generateKeyPair", generateKeyPair);
       toString.add("keyPairName", keyPairName);
-      toString.add("userData", userData);
+      toString.add("userData", userData == null ? null : CreateServerOptions.formatUserData(userData));
       toString.add("diskConfig", diskConfig);
       toString.add("configDrive", configDrive);
       toString.add("novaNetworks", novaNetworks);

@@ -17,6 +17,7 @@
 package org.jclouds.digitalocean2.compute.options;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
 
 import org.jclouds.compute.options.TemplateOptions;
 import org.testng.annotations.Test;
@@ -55,5 +56,10 @@ public class DigitalOcean2TemplateOptionsTest {
       byte[] userData = "Lorem ipsum".getBytes();
       TemplateOptions options = new DigitalOcean2TemplateOptions().userData(userData);
       assertEquals(options.as(DigitalOcean2TemplateOptions.class).getUserData(), userData);
+   }
+
+   public void testToStringShowsUserDataAsText() {
+      TemplateOptions options = new DigitalOcean2TemplateOptions().userData("#cloud-config".getBytes());
+      assertTrue(options.toString().contains("userData=#cloud-config"), options.toString());
    }
 }

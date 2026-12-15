@@ -23,12 +23,16 @@ import static org.jclouds.openstack.nova.v2_0.compute.options.NovaTemplateOption
 import static org.jclouds.openstack.nova.v2_0.compute.options.NovaTemplateOptions.Builder.inboundPorts;
 import static org.jclouds.openstack.nova.v2_0.compute.options.NovaTemplateOptions.Builder.installPrivateKey;
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertTrue;
 
 import java.io.IOException;
 
 import org.jclouds.compute.options.TemplateOptions;
 import org.jclouds.openstack.nova.v2_0.domain.Server;
 import org.testng.annotations.Test;
+
+import com.google.common.io.BaseEncoding;
 
 /**
  * Tests possible uses of NovaTemplateOptions and NovaTemplateOptions.Builder.*
@@ -143,6 +147,23 @@ public class NovaTemplateOptionsTest {
        NovaTemplateOptions options = new NovaTemplateOptions();
        options.userData("test".getBytes());
        assertEquals(new String(options.getUserData()), "test");
+   }
+
+   @Test
+   public void testToStringPlainTextUserData() {
+      NovaTemplateOptions options = new NovaTemplateOptions();
+      options.userData("#cloud-config".getBytes());
+      assertTrue(options.toString().contains("userData=#cloud-config"), options.toString());
+   }
+
+   @Test
+   public void testToStringGzippedUserData() {
+      byte[] gzipped = BaseEncoding.base16().lowerCase().decode("1f8b0800b6a9a45800034be4020007a1eadd02000000");
+      NovaTemplateOptions options = new NovaTemplateOptions();
+      options.userData(gzipped);
+      String s = options.toString();
+      assertTrue(s.contains(String.format("userData=<gzipped data (%d bytes)>", gzipped.length)), s);
+      assertFalse(s.contains("-117"), s);
    }
 
    @Test
