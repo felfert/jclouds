@@ -51,7 +51,7 @@ jobs:
           NEXUS_URL: ${{ secrets.NEXUS_URL }}
       - name: Notify
         if: ${{ steps.build.outputs.loghtml != '' }}
-        uses: dawidd6/action-send-mail@v24
+        uses: dawidd6/action-send-mail@v25
         with:
           server_address: ${{secrets.SMTP_SERVER}}
           server_port: 587
